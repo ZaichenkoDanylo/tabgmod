@@ -96,7 +96,8 @@ namespace HungerGames.Updater
                 _settings.Save();
             }
 
-            long total = Client.Changed(package.client).Sum(f => f.size) + (Host ? Server.Changed(package.server).Sum(f => f.size) : 0);
+            long total = Client.Changed(package.client).Concat(Host ? Server.Changed(package.server) : new List<PackageFile>())
+                .GroupBy(f => f.sha256).Sum(same => same.First().size);
             long done = 0;
             var fetched = new Dictionary<string, byte[]>();
             byte[] Download(PackageFile file)

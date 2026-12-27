@@ -67,6 +67,9 @@ namespace HungerGames.Updater
             server.Controls.Add(_browse, 1, 0);
 
             var page = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(14) };
+            page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            // Long notes wrap instead of making the page wider than the window.
+            page.SizeChanged += (s, e) => _notes.MaximumSize = new Size(Math.Max(100, page.ClientSize.Width - page.Padding.Horizontal - _notes.Margin.Horizontal), 0);
             page.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
             for (int i = 0; i < 5; i++)
                 page.RowStyles.Add(new RowStyle(SizeType.AutoSize));

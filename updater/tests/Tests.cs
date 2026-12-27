@@ -177,9 +177,10 @@ internal static class Tests
         Is("update is seen", st.Installed && !st.UpToDate && st.Package.version == "1.1.0");
         lock (Requests) Requests.Clear();
         long bytes = 0;
-        i.Progress = (a, b) => bytes = a;
+        long total = 0;
+        i.Progress = (a, b) => { bytes = a; total = b; };
         i.Update(st.Package);
-        lock (Requests) Is("only the new map is downloaded, once for both", Requests.Count == 1 && bytes == 5);
+        lock (Requests) Is("only the new map is downloaded, once for both", Requests.Count == 1 && bytes == 5 && total == 5);
         Is("new map is in both places, the old one is gone", Text(copy + maps + "B.hgmap") == "map B" && Text(server + maps + "B.hgmap") == "map B" && Text(copy + maps + "A.hgmap") == null && Text(server + maps + "A.hgmap") == null);
         Is("own map and settings stay", Text(copy + maps + "Own.hgmap") == "own map" && Text(server + "BepInEx/config/hungergames.server.cfg") == "SoloTest = true");
 
