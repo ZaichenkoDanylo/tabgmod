@@ -1,13 +1,13 @@
 {
  "format": 1,
  "package": {
-  "version": "3.6.0",
-  "notes": "Режими гри на вибір, скрині в центрі, які оновлюються кожні 2 хвилини, окремі звуки в нової зброї, менше написів на екрані. У справжній грі ще не перевірено. Оновитися мають усі гравці й сервер.",
+  "version": "3.6.1",
+  "notes": "Виправлення для карт із CS2: одна погана текстура більше не зупиняє карту. З 3.6.0: режими гри на вибір, скрині в центрі, окремі звуки в нової зброї. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "4b9b168d7044fabdaccc9f13ee18d87f671d8d45f0c82b5ef2e8b6759c43333c",
-    "size": 84480
+    "sha256": "490dee1fbee28ae6a47b103000b25c0bf86ea6aaea86f1bf03cd0d343ec520e5",
+    "size": 86016
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
@@ -73,7 +73,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "3824d375092fcc4dab26eca4dea43621d6086ad867da29432e8fb779d8e7592f",
+    "sha256": "e5e17bf925fc2e7d3b2f03cd9cc23ce0ca1ac322d2b65fc1c7b129ef1532758e",
     "size": 86016
    },
    {
