@@ -20,6 +20,14 @@ namespace HungerGames.Updater
         public string sha256 { get; set; }
     }
 
+    /// <summary>A separate program that makes maps.</summary>
+    public sealed class ToolFile
+    {
+        public string name { get; set; }
+        public string sha256 { get; set; }
+        public long size { get; set; }
+    }
+
     public sealed class Package
     {
         public string version { get; set; }
@@ -27,6 +35,7 @@ namespace HungerGames.Updater
         public List<PackageFile> client { get; set; } = new List<PackageFile>();
         public List<PackageFile> server { get; set; } = new List<PackageFile>();
         public UpdaterFile updater { get; set; }
+        public List<ToolFile> tools { get; set; } = new List<ToolFile>();
     }
 
     /// <summary>manifest.json in the update folder.</summary>

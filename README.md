@@ -23,16 +23,17 @@
 
 ## Карти з CS2 (пробна можливість)
 
-[TABG-MapImport.exe](https://github.com/ZaichenkoDanylo/tabgmod/raw/main/TABG-MapImport.exe) робить карту для мода з CS2, встановленої на твоєму комп'ютері. Кожен гравець робить це сам, а готові карти сюди не викладаються. Як користуватися: [КАРТИ-CS2.md](КАРТИ-CS2.md).
+Кнопка «Додати карту з CS2» відкриває [TABG-MapImport.exe](https://github.com/ZaichenkoDanylo/tabgmod/raw/main/TABG-MapImport.exe), який робить карту для мода з CS2, встановленої на твоєму комп'ютері. Кожен гравець робить це сам, а готові карти сюди не викладаються. Як користуватися: [КАРТИ-CS2.md](КАРТИ-CS2.md).
 
 ## Карти з Minecraft (пробна можливість)
 
-[TABG-MinecraftMaps.exe](https://github.com/ZaichenkoDanylo/tabgmod/raw/main/TABG-MinecraftMaps.exe) робить карту для мода з архіву або папки світу Minecraft: Java Edition. Як користуватися: [КАРТИ-MINECRAFT.md](КАРТИ-MINECRAFT.md).
+Кнопка «Додати карту з Minecraft» відкриває [TABG-MinecraftMaps.exe](https://github.com/ZaichenkoDanylo/tabgmod/raw/main/TABG-MinecraftMaps.exe), який робить карту для мода з архіву або папки світу Minecraft: Java Edition. Як користуватися: [КАРТИ-MINECRAFT.md](КАРТИ-MINECRAFT.md).
 
 ## Що вона робить
 
 - Створює окрему копію гри в `%APPDATA%\tabg\client` за допомогою [TABG-Server-Installer](https://github.com/jonassneu/TABG-Server-Installer) і кладе туди мод. Гра у Steam не змінюється. Після оновлення TABG у Steam копія оновиться теж.
 - На сервер ставить [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.3, якщо його там немає.
+- Завантажує конвертери карт, коли натискаєш їхню кнопку, й щоразу перевіряє, чи немає новіших. Вони лежать у `%APPDATA%\TabgHungerGames\tools`.
 - Перевіряє кожен завантажений файл за контрольною сумою й видаляє лише ті файли, які сама поставила.
 
 З копії гри заходь тільки на свій сервер з `AntiCheat=false`. Для звичайних серверів запускай TABG зі Steam.
@@ -44,5 +45,7 @@
 ```
 python3 updater/tools/publish.py --package HungerGames.zip --version 3.1.0 --notes "Що нового" --out update
 ```
+
+Нова версія лише конвертера: `publish.py --tool TABG-MapImport.exe --out update`.
 
 Після цього треба закомітити папку `update` в гілку `main`.

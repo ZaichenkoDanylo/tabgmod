@@ -136,6 +136,32 @@ namespace HungerGames.Updater
 
         public byte[] NewUpdater(Package package) => Blob(package.updater.sha256);
 
+        /// <summary>
+        /// The program of this name, brought up to date first. Without the manifest, when GitHub can't be reached, it is
+        /// the one that is here already.
+        /// </summary>
+        public string Tool(string name, Package package)
+        {
+            string path = Path.Combine(_settings.Folder, "tools", name);
+            ToolFile tool = package?.tools?.FirstOrDefault(t => t.name == name);
+            if (tool == null)
+                return File.Exists(path) ? path : throw new UserException("Не вдалося завантажити " + name + ". Натисни «Перевірити оновлення» і спробуй ще раз.");
+            if (Files.IsSame(path, tool.sha256))
+                return path;
+            Log("Завантажую " + name);
+            long done = 0;
+            byte[] data = Blob(tool.sha256, n => Progress(done += n, tool.size));
+            try
+            {
+                Files.WriteAtomic(path, data);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                throw new UserException("Не вдалося оновити " + name + ". Якщо він відкритий, закрий його і спробуй ще раз.", e);
+            }
+            return path;
+        }
+
         private bool HostReady() =>
             _settings.ServerFolder != null && Steam.IsServer(_settings.ServerFolder)
             && File.Exists(Path.Combine(_settings.ServerFolder, "BepInEx", "core", "BepInEx.Preloader.dll"))

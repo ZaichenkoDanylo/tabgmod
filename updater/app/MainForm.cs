@@ -26,6 +26,8 @@ namespace HungerGames.Updater
         private readonly Button _update = new Button { Text = "Оновити", Dock = DockStyle.Fill, Height = 44 };
         private readonly Button _play = new Button { Text = "Грати", Dock = DockStyle.Fill, Height = 44 };
         private readonly Button _check = new Button { Text = "Перевірити оновлення", Dock = DockStyle.Fill, Height = 44 };
+        private readonly Button _minecraft = new Button { Text = "Додати карту з Minecraft", Dock = DockStyle.Fill, Height = 34 };
+        private readonly Button _cs2 = new Button { Text = "Додати карту з CS2", Dock = DockStyle.Fill, Height = 34 };
         private readonly CheckBox _host = new CheckBox { Text = "На цьому комп'ютері стоїть сервер, оновлювати і його", AutoSize = true };
         private readonly TextBox _serverFolder = new TextBox { ReadOnly = true, Dock = DockStyle.Fill };
         private readonly Button _browse = new Button { Text = "Обрати папку…", AutoSize = true };
@@ -60,6 +62,12 @@ namespace HungerGames.Updater
             buttons.Controls.Add(_play, 1, 0);
             buttons.Controls.Add(_check, 2, 0);
 
+            var maps = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, Margin = new Padding(0, 0, 0, 6) };
+            for (int i = 0; i < 2; i++)
+                maps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            maps.Controls.Add(_minecraft, 0, 0);
+            maps.Controls.Add(_cs2, 1, 0);
+
             var server = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, Margin = new Padding(0) };
             server.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             server.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -71,12 +79,13 @@ namespace HungerGames.Updater
             // Long notes wrap instead of making the page wider than the window.
             page.SizeChanged += (s, e) => _notes.MaximumSize = new Size(Math.Max(100, page.ClientSize.Width - page.Padding.Horizontal - _notes.Margin.Horizontal), 0);
             page.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
                 page.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             page.Controls.Add(_state);
             page.Controls.Add(_notes);
             page.Controls.Add(buttons);
+            page.Controls.Add(maps);
             page.Controls.Add(_host);
             page.Controls.Add(server);
             page.Controls.Add(_progress);
@@ -103,6 +112,14 @@ namespace HungerGames.Updater
             _update.Click += async (s, e) => await Install();
             _play.Click += async (s, e) => await Play();
             _check.Click += async (s, e) => await Check();
+            _minecraft.Click += async (s, e) => await OpenTool("TABG-MinecraftMaps.exe");
+            _cs2.Click += async (s, e) => await OpenTool("TABG-MapImport.exe");
+            // A map may have been added meanwhile.
+            Activated += (s, e) =>
+            {
+                if (_host.Checked)
+                    _server.LoadNewMaps();
+            };
             Shown += async (s, e) => await Check();
         }
 
@@ -133,7 +150,7 @@ namespace HungerGames.Updater
         {
             _update.Enabled = !busy && _status != null && !_status.UpToDate;
             _play.Enabled = !busy && _installer.CanPlay;
-            _check.Enabled = _host.Enabled = _browse.Enabled = !busy;
+            _minecraft.Enabled = _cs2.Enabled = _check.Enabled = _host.Enabled = _browse.Enabled = !busy;
             UseWaitCursor = busy;
         }
 
@@ -224,6 +241,14 @@ namespace HungerGames.Updater
             }
             if (await Work("Запускаю гру…", () => _copy.Launch(Log)))
                 _state.Text = "Гру запущено";
+        }
+
+        private async Task OpenTool(string name)
+        {
+            string before = _state.Text;
+            _progress.Value = 0;
+            if (await Work("Відкриваю " + name + "…", () => Process.Start(_installer.Tool(name, _status?.Package))))
+                _state.Text = before;
         }
 
         private async Task Browse()

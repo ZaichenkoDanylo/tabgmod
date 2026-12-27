@@ -83,8 +83,20 @@
    }
   ],
   "updater": {
-   "version": "1.3.0",
-   "sha256": "fd95610a8a0c2021531d6137ee1f94de421b08543efd62c1e943670b85e32f60"
-  }
+   "version": "1.4.0",
+   "sha256": "9ac4c75ab228750f0c49c2b54b352372d3b24999441608deff17e709572f0e33"
+  },
+  "tools": [
+   {
+    "name": "TABG-MapImport.exe",
+    "sha256": "b280e6e85f31fee5c42a3242d53882e98cbb0b7c28ddc9a48ba2bcfd8c1f0fb9",
+    "size": 86528
+   },
+   {
+    "name": "TABG-MinecraftMaps.exe",
+    "sha256": "3e6322a4dc7688aeca93066d2f7274eb7d3dc24c7375a873cdff50737b84e610",
+    "size": 248320
+   }
+  ]
  }
 }

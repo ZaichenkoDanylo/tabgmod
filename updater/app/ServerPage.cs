@@ -46,6 +46,7 @@ namespace HungerGames.Updater
             private Field _pool;
 
             public string Id => ((Choice)One.SelectedItem)?.Id ?? Random;
+            public IEnumerable<string> Ids => Pool.Items.Cast<Choice>().Select(c => c.Id);
 
             public Field[] Fields()
             {
@@ -333,6 +334,14 @@ namespace HungerGames.Updater
                 _message.Text = "Не вдалося прочитати налаштування: " + e.Message;
             }
             ShowState();
+        }
+
+        /// <summary>Shows maps that were added or removed since the files were read, unless that would lose unsaved changes.</summary>
+        public void LoadNewMaps()
+        {
+            string folder = _folder();
+            if (folder != null && Changed.Count == 0 && !ServerMaps.In(folder).SequenceEqual(_maps.Ids))
+                LoadFiles();
         }
 
         private List<Field> Changed => _fields.Where(f => f.Control.Enabled && f.Read() != f.Shown).ToList();

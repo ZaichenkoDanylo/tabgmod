@@ -215,6 +215,22 @@ internal static class Tests
         i.Update(st.Package);
         Is("the fixed release installs after the damaged one", Text(copy + plugins + "HungerGames.Client.dll") == "client 2" && Text(copy + maps + "C.hgmap") == "map C");
 
+        // The programs that make maps are published without touching the mod.
+        Is("a tool that isn't published gives a readable message", Fails(() => i.Tool("Maps.exe", st.Package))?.Contains("Maps.exe") == true);
+        Put("Maps.exe", "maps 1");
+        void ReleaseTool() => Run("python3", "\"" + _publish + "\" --tool \"" + P("Maps.exe") + "\" --out \"" + _web + "\"");
+        ReleaseTool();
+        st = i.Check();
+        string tool = i.Tool("Maps.exe", st.Package);
+        Is("a tool is fetched, the mod and the program stay as published", File.ReadAllText(tool) == "maps 1" && st.UpToDate && st.Package.version == "1.2.0" && st.Package.notes == "Нотатки" && st.Package.updater.version == "1.0.1");
+        int asked = Requests.Count;
+        Is("a tool that is up to date isn't fetched again", i.Tool("Maps.exe", st.Package) == tool && Requests.Count == asked);
+        Put("Maps.exe", "maps 2");
+        ReleaseTool();
+        Release("1.2.0");
+        Is("a new version of the tool replaces it, and a mod release keeps it", File.ReadAllText(i.Tool("Maps.exe", i.Check().Package)) == "maps 2");
+        Is("without a connection the tool that is here is used", i.Tool("Maps.exe", null) == tool);
+
         // 8. The server's settings.
         string cfg = P(server + "BepInEx/config/hungergames.server.cfg"), txt = P(server + "game_settings.txt");
         File.WriteAllText(cfg, "## Settings file\r\n\r\n[General]\r\n\r\n## Mixed or Medieval.\r\n# Default value: Mixed\r\nWeapons = Mixed\r\n\r\n## Old choice\r\nMap = SurvivalGames4\r\n\r\nKickWithoutMod = true\r\n\r\n[Maps]\r\n\r\n## Map = Random is the default\r\nMap = Random\r\n\r\nRandomFrom = \r\n");
