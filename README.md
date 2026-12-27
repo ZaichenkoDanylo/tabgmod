@@ -25,6 +25,10 @@
 
 [TABG-MapImport.exe](https://github.com/ZaichenkoDanylo/tabgmod/raw/main/TABG-MapImport.exe) робить карту для мода з CS2, встановленої на твоєму комп'ютері. Кожен гравець робить це сам, а готові карти сюди не викладаються. Як користуватися: [КАРТИ-CS2.md](КАРТИ-CS2.md).
 
+## Карти з Minecraft (пробна можливість)
+
+[TABG-MinecraftMaps.exe](https://github.com/ZaichenkoDanylo/tabgmod/raw/main/TABG-MinecraftMaps.exe) робить карту для мода з архіву або папки світу Minecraft: Java Edition. Як користуватися: [КАРТИ-MINECRAFT.md](КАРТИ-MINECRAFT.md).
+
 ## Що вона робить
 
 - Створює окрему копію гри в `%APPDATA%\tabg\client` за допомогою [TABG-Server-Installer](https://github.com/jonassneu/TABG-Server-Installer) і кладе туди мод. Гра у Steam не змінюється. Після оновлення TABG у Steam копія оновиться теж.
