@@ -1,8 +1,8 @@
 {
  "format": 1,
  "package": {
-  "version": "3.4.1",
-  "notes": "П'ять карт з Minecraft і кругла арена, щоматчу інша. Набір текстур Pixel Perfection, можна підкласти свій. Оновитися мають усі гравці й сервер: з версією 2.0 разом не працює.",
+  "version": "3.5.0",
+  "notes": "12 нових видів зброї: гак, котомет, ключка для гольфу та інші. У справжній грі їх ще не запускали. Оновитися мають усі гравці й сервер.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
@@ -38,6 +38,11 @@
     "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
     "sha256": "9d5b146d1de25d6ee5451190a8a69d1608c8c45affbe9797f2588774fa9e1699",
     "size": 566694
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Weapons.dll",
+    "sha256": "3c95ed40f491934c2c4bb05c967538a5d02fe26c4ac3d5a176c96a49223791e9",
+    "size": 93184
    }
   ],
   "server": [
@@ -70,11 +75,16 @@
     "path": "BepInEx/plugins/HungerGames.Server.dll",
     "sha256": "4d7409ec6daafeadf75dc40b93fea1e2dcb99580be4c4a62b4b650f3daa82d9e",
     "size": 73216
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Weapons.dll",
+    "sha256": "3c95ed40f491934c2c4bb05c967538a5d02fe26c4ac3d5a176c96a49223791e9",
+    "size": 93184
    }
   ],
   "updater": {
-   "version": "1.1.1",
-   "sha256": "de9d0d3ee11b5683e9599ba12606be6fcb974d989a17c3f297168a4ea1defe15"
+   "version": "1.2.0",
+   "sha256": "699b820eb855ea4ec0f8bd839d8e90872a53866758d41f1c283f100a57b44c88"
   }
  }
 }

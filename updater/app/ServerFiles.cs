@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace HungerGames.Updater
 {
@@ -78,12 +79,14 @@ namespace HungerGames.Updater
         }
     }
 
-    /// <summary>The mod's own file, which BepInEx writes: [Section], Key = value, comments with #.</summary>
+    /// <summary>A file of the mod's arena or weapons part, which BepInEx writes: [Section], Key = value, comments with #.</summary>
     public sealed class ModConfigFile : SettingsFile
     {
-        public ModConfigFile(string server) : base(PathIn(server)) { }
+        public const string Arena = "hungergames.server.cfg", Weapons = "hungergames.weapons.cfg";
 
-        public static string PathIn(string server) => Path.Combine(server, "BepInEx", "config", "hungergames.server.cfg");
+        public ModConfigFile(string server, string name = Arena) : base(PathIn(server, name)) { }
+
+        public static string PathIn(string server, string name = Arena) => Path.Combine(server, "BepInEx", "config", name);
 
         protected override string Gap => " ";
 
@@ -137,6 +140,28 @@ namespace HungerGames.Updater
                 : new List<string>();
             maps.Add(Island);
             return maps;
+        }
+
+        /// <summary>The map that the running server has made ready, from its log; null when it isn't known yet.</summary>
+        public static string Ready(string server)
+        {
+            string log = Path.Combine(server, "BepInEx", "LogOutput.log");
+            try
+            {
+                if (!File.Exists(log))
+                    return null;
+                // The server keeps the file open for writing.
+                using (var stream = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (var reader = new StreamReader(stream))
+                {
+                    MatchCollection found = Regex.Matches(reader.ReadToEnd(), "Hunger Games Server\\] Map (.+?) is ready");
+                    return found.Count == 0 ? null : found[found.Count - 1].Groups[1].Value;
+                }
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                return null;
+            }
         }
     }
 

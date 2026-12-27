@@ -238,6 +238,8 @@ internal static class Tests
         Is("server settings: changed in place, a new key at the end", File.ReadAllText(txt) == "// Name=x\n//Password\nPassword=a=b c\nServerName=Default Server Name\nMaxPlayers=8\nAutoTeam=false \nAntiCheat=false\nServerDescription=fun" && new GameSettingsFile(P(server)).Get(null, "Password") == "a=b c");
         Is("maps are listed from the folder", string.Join(",", ServerMaps.In(P(server))) == "B,Island");
         Is("words that TABG doesn't allow", string.Join(",", AllowedWords.NotIn("fun\r\nserver\n", "Fun server/nDanylo")) == "Danylo");
+        File.WriteAllText(P(server + "BepInEx/LogOutput.log"), "[Info   :Hunger Games Server] Map EauDeSource is ready: 200 loot spots.\n[Info   :Hunger Games Server] Map WinterWonderland is ready: 200 loot spots.\n");
+        Is("the map that is ready now", ServerMaps.Ready(P(server)) == "WinterWonderland" && ServerMaps.Ready(P(game)) == null);
         Is("no server runs from here", !GameServer.IsRunning(P(server)));
         listener.Stop();
         Is("no connection gives a readable message", Fails(() => i.Check())?.Contains("Перевір інтернет") == true);

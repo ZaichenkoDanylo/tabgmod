@@ -18,6 +18,8 @@ namespace HungerGames.Updater
         private sealed class Field
         {
             public string Section, Key;
+            /// <summary>In the weapons' file, which the server reads only when it starts.</summary>
+            public bool Weapons;
             public Control Control;
             public Func<string> Read;
             public Action<string> Show;
@@ -75,6 +77,17 @@ namespace HungerGames.Updater
             Number("Arena", "Seed", "Число для круглої арени", int.MinValue, int.MaxValue, "Інше число дає інший рельєф. 0: новий щоматчу.");
             Check("Test", "SoloTest", "Соло-тест: матч починається з одним гравцем");
             Check("General", "KickWithoutMod", "Відключати гравців без мода");
+
+            Heading("Нова зброя");
+            int first = _fields.Count;
+            Number("Server", "Frequency", "Як часто трапляється", 0, 5, "1: приблизно кожна п'ята зброя, 2: удвічі частіше, 0: вимкнено.", 1);
+            Check("Test", "GiveAll", "Тест: уся нова зброя лежить біля кожного гравця на старті");
+            Check("Server", "KickWithoutWeapons", "Відключати гравців без нової зброї в моді");
+            foreach (Field field in _fields.Skip(first))
+                field.Weapons = true;
+            var note = new Label { Text = "Налаштування нової зброї діють після перезапуску сервера.", AutoSize = true, ForeColor = SystemColors.GrayText };
+            _table.Controls.Add(note);
+            _table.SetColumnSpan(note, 2);
 
             Heading("Сервер");
             TextField("ServerName", "Назва", "Лише англійські слова зі списку, дозволеного TABG.");
@@ -250,10 +263,11 @@ namespace HungerGames.Updater
                     _pool.Items.Add(choice);
                 }
                 var mod = new ModConfigFile(folder);
+                var weapons = new ModConfigFile(folder, ModConfigFile.Weapons);
                 var game = new GameSettingsFile(folder);
                 foreach (Field field in _fields)
                 {
-                    string text = (field.InMod ? (SettingsFile)mod : game).Get(field.Section, field.Key);
+                    string text = (field.Weapons ? weapons : field.InMod ? (SettingsFile)mod : game).Get(field.Section, field.Key);
                     // Without the key the server uses a default that the window doesn't know. Texts are simply empty then.
                     field.Control.Enabled = text != null || (!field.InMod && field.Control is TextBox);
                     field.Show(text ?? "");
@@ -282,6 +296,7 @@ namespace HungerGames.Updater
                 return;
             }
             List<Field> changed = _fields.Where(f => f.Control.Enabled && f.Read() != f.Shown).ToList();
+            bool restart = false;
             Busy(true);
             try
             {
@@ -290,18 +305,23 @@ namespace HungerGames.Updater
 
                 // Read the files again: the server or a person may have changed other lines meanwhile.
                 var mod = new ModConfigFile(folder);
+                var weapons = new ModConfigFile(folder, ModConfigFile.Weapons);
                 var game = new GameSettingsFile(folder);
                 foreach (Field field in changed)
-                    (field.InMod ? (SettingsFile)mod : game).Set(field.Section, field.Key, field.Read());
+                    (field.Weapons ? weapons : field.InMod ? (SettingsFile)mod : game).Set(field.Section, field.Key, field.Read());
                 bool cleaned = mod.RemoveOldMap();
-                if (cleaned || changed.Any(f => f.InMod))
+                if (changed.Any(f => f.Weapons))
+                    weapons.Save();
+                if (cleaned || changed.Any(f => f.InMod && !f.Weapons))
                     mod.Save();
                 if (changed.Any(f => !f.InMod))
                     game.Save();
 
                 LoadFiles();
+                bool running = GameServer.IsRunning(folder);
+                restart = running && changed.Count > 0;
                 _message.Text = changed.Count == 0 && !cleaned ? "Змін немає."
-                    : GameServer.IsRunning(folder) ? "Збережено. Подіє після наступного матчу, бо цей уже підготовлено. Щоб подіяло зараз, натисни «Перезапустити»."
+                    : running ? "Збережено. Подіє після наступного матчу, а зміни нової зброї лише після перезапуску сервера."
                     : "Збережено.";
                 if (unknown.Count > 0)
                     _message.Text += "\nЦих слів немає у списку TABG, тож сервер може не з'явитися в грі: " + string.Join(", ", unknown);
@@ -314,6 +334,9 @@ namespace HungerGames.Updater
             {
                 Busy(false);
             }
+            if (restart && MessageBox.Show(this, "Карту й правила цього матчу сервер уже підготував, тож зміни подіють лише після нього.\n\n"
+                + "Перезапустити сервер зараз, щоб вони подіяли одразу? Усіх гравців буде відключено.", "Збережено", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                await Server("Перезапускаю сервер…", true, true, true);
         }
 
         // ---- the server itself
@@ -329,15 +352,16 @@ namespace HungerGames.Updater
         {
             string folder = _folder();
             bool running = folder != null && GameServer.IsRunning(folder);
-            _state.Text = folder == null ? "Папку сервера не вказано" : running ? "Сервер працює" : "Сервер зупинено";
+            string ready = running ? ServerMaps.Ready(folder) : null;
+            _state.Text = folder == null ? "Папку сервера не вказано" : running ? "Сервер працює" + (ready == null ? "" : ". Карта: " + Pretty(ready)) : "Сервер зупинено";
             _state.ForeColor = running ? Color.ForestGreen : SystemColors.ControlText;
             _start.Enabled = !_busy && folder != null && !running;
             _stop.Enabled = _restart.Enabled = !_busy && running;
         }
 
-        private async Task Server(string text, bool stop, bool start)
+        private async Task Server(string text, bool stop, bool start, bool confirmed = false)
         {
-            if (stop && MessageBox.Show(this, "Усіх гравців буде відключено. Продовжити?", "Сервер", MessageBoxButtons.YesNo) != DialogResult.Yes)
+            if (stop && !confirmed && MessageBox.Show(this, "Усіх гравців буде відключено. Продовжити?", "Сервер", MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return;
             string folder = _folder();
             _message.Text = text;
