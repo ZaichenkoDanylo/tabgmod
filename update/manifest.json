@@ -1,12 +1,102 @@
 {
  "format": 1,
  "package": {
-  "version": "3.20.0",
-  "notes": "Оновитися мають усі: зі старішими версіями не грає. «Стандарт+»: проклятий планшет, де обираєш прокляття й гравця; що важче прокляття, то коротше воно діє. Джетпак підкидає значно вище, але на коротший час. У справжній грі ще не перевірено.",
+  "version": "3.21.0",
+  "notes": "Оновитися мають усі: зі старішими версіями не грає. Прокляття котика показує картинки й гіфки з папки HungerGames.Cats, туди можна додати й свої. Nuke Slinger трапляється частіше. Диско-граната й Cat Launcher сильніші. У справжній грі ще не перевірено.",
   "client": [
    {
+    "path": "BepInEx/plugins/HungerGames.Cats/Caa-4x.png",
+    "sha256": "2883e40f182230d4f6b8aa17ddee55f8cba1352c287d630b33e2c760f0e22c21",
+    "size": 57452
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/Evil-4x.png",
+    "sha256": "210382df2bef8bce0d90e22c8db7b80fecdfbf8db0a5a62be2eafed9361b173a",
+    "size": 17135
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/Glaa-4x.png",
+    "sha256": "8ecbf412fda2bbbdfb0135a7cc39bf649b2c292f6ff36f3c4d2446c315f7ba8a",
+    "size": 45755
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyArrive-4x.gif",
+    "sha256": "e37904693d22623ad184dc42f70f89e57fa571772801b9e01d70e3bbbaae2e23",
+    "size": 1793869
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyBOOM-4x.gif",
+    "sha256": "96ac8944e20f774ae7bf4e67a3bba95298b16a39456db46156043bd881e97026",
+    "size": 915362
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyBusiness-4x.png",
+    "sha256": "dd0f5c02f3c4ebb5f7fb97399d396eb717888699b7147d6c3346b29af4c5dfaa",
+    "size": 25600
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyCaTaah-4x.gif",
+    "sha256": "b9a950c1fbbbd1c726c2ebffd7284eb6c6313696dab05cb708bffb5699275d03",
+    "size": 421985
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyCat-4x.png",
+    "sha256": "01033acb757a56dbcf9e84b928a2d51819f92573af1bd31441876a6ec28c99e4",
+    "size": 24941
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyEZcat-4x.gif",
+    "sha256": "ac2a2ab6d0b63a815ef6f02c7beb9b055128c84879de8e7912564f712d57b904",
+    "size": 580002
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyEat-4x.gif",
+    "sha256": "865244c1e093793d1c88c462a9bd65b846c60e2624ec554d4fb90c894633a5b1",
+    "size": 1155063
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyGun-4x.gif",
+    "sha256": "62ffffb70731946514301fead5726e3f380b3c9fb3edfa792e0d10fb2f68c1da",
+    "size": 6204070
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyLeave-4x.gif",
+    "sha256": "365f666ba52b592470fdd3ce0f90d15151cd1ab98a46dfdf58503375095db1ce",
+    "size": 1842092
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannyMUGA-4x.gif",
+    "sha256": "8a8e12582dd842c0b2d2ed316c0c557ffd0db23bb5865d80178ba20af95ee5df",
+    "size": 1276398
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannySanta-4x.png",
+    "sha256": "b576827bf59acc13a1183653370fe99584a6f4b418f4f33ec89c0447912d2dbf",
+    "size": 22121
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannySilly-4x.gif",
+    "sha256": "7ef4a540b8e679cf4b1af457bb67d4f201882828ed304529a5756326786c8772",
+    "size": 1648412
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/cannymel-4x.png",
+    "sha256": "15b7d807cbde2e1073576f7b7773b9d6ddd894fc4d9e6915f4cde0c5a48533d1",
+    "size": 8043
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/nipopa-4x.png",
+    "sha256": "b0b74ef954f2fdbb1cdad61a7dcbb211e7c0240d8a243c30a4ee99d2da2b8f49",
+    "size": 29735
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Cats/susema-4x.png",
+    "sha256": "3570a24f241f9fcc0eebf47b49f403ebd481309f217df00a988314722e2ff735",
+    "size": 50632
+   },
+   {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "a82beff4979ba47b14578e55f5df5cc2c01ab2b6f26d6e18a6aa9539c2736d46",
+    "sha256": "5bbdb58027b6961a01b8d822b28d5171cad39c4be4b096bdfaaa1c928ac3a0a9",
     "size": 95744
    },
    {
@@ -51,8 +141,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "518ac06e682c284d18e58d217efab6423b2d253bc6de74cecc872c7937f4d3ae",
-    "size": 272384
+    "sha256": "7ffb9eaf47a9e7486f338d99062cf17b73977de866eed206928609e196d1ad0f",
+    "size": 278528
    }
   ],
   "server": [
@@ -88,7 +178,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "9f22b5cd2ed6774e16fc9ec402c1cf87c455a2568f26038bbb4911443b1fc06b",
+    "sha256": "1da9beb4c902b2b540c4d54f226c3931014e905d6d5aec28d641caefc87bc14c",
     "size": 110592
    },
    {
@@ -98,8 +188,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "518ac06e682c284d18e58d217efab6423b2d253bc6de74cecc872c7937f4d3ae",
-    "size": 272384
+    "sha256": "7ffb9eaf47a9e7486f338d99062cf17b73977de866eed206928609e196d1ad0f",
+    "size": 278528
    }
   ],
   "updater": {
