@@ -144,6 +144,7 @@ namespace HungerGames.Updater
             Number("Respawn", "Respawns", "Відроджень на гравця", 0, 10, "Лише в режимі «Голодні ігри». 0: без відродження.");
             Number("Arena", "Seed", "Число для круглої арени", int.MinValue, int.MaxValue, "Інше число дає інший рельєф. 0: новий щоматчу.");
             Check("Test", "SoloTest", "Соло-тест: матч починається з одним гравцем");
+            Check("General", "Spectators", "Після вибуття можна дивитися за іншими");
             Check("General", "KickWithoutMod", "Відключати гравців без мода");
 
             Heading("Лут");
