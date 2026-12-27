@@ -1,0 +1,3 @@
+# These files are checked by hash: git must not change their line ends.
+update/files/* -text -diff
+*.exe binary

@@ -1,0 +1,220 @@
+// Runs the installer against made-up Steam, game and server folders and a local web folder:
+//   mono Tests.exe <empty work folder> <publish.py>
+// It needs python3, and the internet for BepInEx. TABG-Server-Installer is not run: a stand-in copies the game.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
+using HungerGames.Updater;
+
+internal static class Tests
+{
+    private static string _work, _publish, _web;
+    private static readonly List<string> Requests = new List<string>();
+
+    /// <summary>Copies the game like the tool does: a file that is there with the same size is kept.</summary>
+    private sealed class TestCopy : ModdedCopy
+    {
+        private readonly string _game;
+        public int Runs;
+        public TestCopy(Downloader d, string tools, string folder, string game) : base(d, tools, folder) { _game = game; }
+
+        public override void Make(string game, Action<string> log)
+        {
+            if (Directory.Exists(Folder))
+                DropOutdated(new DirectoryInfo(game), Folder);
+            Runs++;
+            Copy(_game, Folder);
+            Directory.CreateDirectory(Path.Combine(Folder, "BepInEx", "core"));
+            File.WriteAllText(Path.Combine(Folder, "BepInEx", "core", "BepInEx.Preloader.dll"), "x");
+        }
+
+        private static void Copy(string from, string to)
+        {
+            Directory.CreateDirectory(to);
+            foreach (string f in Directory.GetFiles(from))
+            {
+                string mine = Path.Combine(to, Path.GetFileName(f));
+                if (!File.Exists(mine) || new FileInfo(mine).Length != new FileInfo(f).Length)
+                    File.Copy(f, mine, true);
+            }
+            foreach (string d in Directory.GetDirectories(from))
+                Copy(d, Path.Combine(to, Path.GetFileName(d)));
+        }
+    }
+
+    private static void Run(string program, string arguments)
+    {
+        using (Process p = Process.Start(new ProcessStartInfo(program, arguments) { UseShellExecute = false }))
+        {
+            p.WaitForExit();
+            if (p.ExitCode != 0)
+                throw new Exception(program + " " + arguments + " failed");
+        }
+    }
+
+    private static string P(string path) => Path.Combine(_work, path);
+
+    private static void Put(string path, string text)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(P(path)));
+        File.WriteAllText(P(path), text);
+    }
+
+    private static void Is(string what, bool ok)
+    {
+        Console.WriteLine((ok ? "ok    " : "FAIL  ") + what);
+        if (!ok)
+            Environment.ExitCode = 1;
+    }
+
+    private static string Text(string path) => File.Exists(P(path)) ? File.ReadAllText(P(path)) : null;
+
+    private static string Fails(Action action)
+    {
+        try { action(); return null; }
+        catch (UserException e) { return e.Message; }
+    }
+
+    private static void Main(string[] args)
+    {
+        _work = Path.GetFullPath(args[0]);
+        _publish = Path.GetFullPath(args[1]);
+        _web = P("web");
+        const string game = "library/steamapps/common/TotallyAccurateBattlegrounds/";
+        const string server = "library/steamapps/common/TotallyAccurateBattlegroundsDedicatedServer/";
+        const string copy = "appdata/tabg/client/", plugins = "BepInEx/plugins/", maps = "BepInEx/plugins/HungerGames.Maps/";
+
+        Put("steam/steamapps/libraryfolders.vdf", "\"libraryfolders\" { \"0\" {\n \"path\"\t\t\"" + P("steam") + "\"\n } \"1\" {\n \"path\"\t\t\"" + P("library") + "\"\n } }");
+        Put("library/steamapps/appmanifest_823130.acf", "\"AppState\" { \"buildid\"\t\t\"100\" }");
+        Put(game + "TotallyAccurateBattlegrounds.exe", "game");
+        Put(game + "TotallyAccurateBattlegrounds_Data/Managed/Assembly-CSharp.dll", "code v1");
+        Put(server + "TABG.exe", "server");
+        Put(server + "TABG_Data/x", "x");
+        Put(server + "game_settings.txt", "ServerName=Mine\nAntiCheat=false\n");
+
+        var listener = new HttpListener();
+        listener.Prefixes.Add("http://127.0.0.1:18080/");
+        listener.Start();
+        Task.Run(() =>
+        {
+            while (true)
+            {
+                HttpListenerContext c = listener.GetContext();
+                string name = c.Request.Url.AbsolutePath.TrimStart('/');
+                lock (Requests) Requests.Add(name);
+                string file = Path.Combine(_web, name);
+                if (File.Exists(file))
+                {
+                    byte[] data = File.ReadAllBytes(file);
+                    c.Response.ContentLength64 = data.Length;
+                    c.Response.OutputStream.Write(data, 0, data.Length);
+                }
+                else
+                    c.Response.StatusCode = 404;
+                c.Response.Close();
+            }
+        });
+
+        var steam = new Steam(P("steam"));
+        TestCopy last = null;
+        Installer New(bool host)
+        {
+            Settings s = Settings.Load(P("settings"));
+            s.Source = "http://127.0.0.1:18080";
+            s.Host = host;
+            s.ServerFolder = steam.Server;
+            s.Save();
+            var d = new Downloader();
+            last = new TestCopy(d, P("settings"), P(copy.TrimEnd('/')), P(game));
+            return new Installer(s, steam, d, last, new Version(1, 0, 0));
+        }
+        void Release(string version, string more = "") =>
+            Run("python3", "\"" + _publish + "\" --package \"" + P("package") + "\" --version " + version + " --notes \"Нотатки\" --out \"" + _web + "\"" + more);
+
+        Is("finds the game and the server in a second Steam library", steam.Game == P(game.TrimEnd('/')) && steam.Server == P(server.TrimEnd('/')) && steam.GameBuild == "100");
+        Is("says so when nothing is published", Fails(() => New(false).Check())?.Contains("ще немає") == true);
+
+        // 1. First install, for a friend.
+        Put("package/client/" + plugins + "HungerGames.Client.dll", "client 1");
+        Put("package/server/" + plugins + "HungerGames.Server.dll", "server 1");
+        Put("package/client/" + maps + "A.hgmap", "map A");
+        Put("package/server/" + maps + "A.hgmap", "map A");
+        Put("package/server/game_settings.txt", "ServerName=Theirs");
+        Put("package/server/BepInEx/config/x.cfg", "theirs");
+        Release("1.0.0");
+        Installer i = New(false);
+        Status st = i.Check();
+        Is("new: not installed, notes arrive", !st.Installed && !st.UpToDate && st.Package.notes == "Нотатки");
+        i.Update(st.Package);
+        Is("friend: mod and map are in the copy", Text(copy + plugins + "HungerGames.Client.dll") == "client 1" && Text(copy + maps + "A.hgmap") == "map A");
+        Is("friend: server and Steam's game untouched", !Directory.Exists(P(server + "BepInEx")) && !Directory.Exists(P(game + "BepInEx")));
+        Is("friend: up to date afterwards", i.Check().UpToDate && i.CanPlay);
+
+        // 2. The host.
+        i = New(true);
+        st = i.Check();
+        Is("host: the server still needs the mod", !st.UpToDate && st.Installed);
+        i.Update(st.Package);
+        Is("host: BepInEx and the mod are on the server", File.Exists(P(server + "winhttp.dll")) && File.Exists(P(server + "BepInEx/core/BepInEx.Preloader.dll")) && Text(server + plugins + "HungerGames.Server.dll") == "server 1" && Text(server + maps + "A.hgmap") == "map A");
+        Is("host: settings are kept", Text(server + "game_settings.txt").Contains("Mine") && !File.Exists(P(server + "BepInEx/config/x.cfg")));
+        Is("the copy isn't made again without need", last.Runs == 0);
+        Is("host: up to date afterwards", i.Check().UpToDate);
+
+        // 3. A new map and one map gone; the player's own files stay.
+        Put(server + "BepInEx/config/hungergames.server.cfg", "SoloTest = true");
+        Put(copy + maps + "Own.hgmap", "own map");
+        File.Delete(P("package/client/" + maps + "A.hgmap"));
+        File.Delete(P("package/server/" + maps + "A.hgmap"));
+        Put("package/client/" + maps + "B.hgmap", "map B");
+        Put("package/server/" + maps + "B.hgmap", "map B");
+        Release("1.1.0");
+        i = New(true);
+        st = i.Check();
+        Is("update is seen", st.Installed && !st.UpToDate && st.Package.version == "1.1.0");
+        lock (Requests) Requests.Clear();
+        long bytes = 0;
+        i.Progress = (a, b) => bytes = a;
+        i.Update(st.Package);
+        lock (Requests) Is("only the new map is downloaded, once for both", Requests.Count == 1 && bytes == 5);
+        Is("new map is in both places, the old one is gone", Text(copy + maps + "B.hgmap") == "map B" && Text(server + maps + "B.hgmap") == "map B" && Text(copy + maps + "A.hgmap") == null && Text(server + maps + "A.hgmap") == null);
+        Is("own map and settings stay", Text(copy + maps + "Own.hgmap") == "own map" && Text(server + "BepInEx/config/hungergames.server.cfg") == "SoloTest = true");
+
+        // 4. Steam updates the game with a file of the same size.
+        Put(game + "TotallyAccurateBattlegrounds_Data/Managed/Assembly-CSharp.dll", "code v2");
+        File.SetLastWriteTimeUtc(P(game + "TotallyAccurateBattlegrounds_Data/Managed/Assembly-CSharp.dll"), DateTime.UtcNow.AddMinutes(5));
+        Put("library/steamapps/appmanifest_823130.acf", "\"AppState\" { \"buildid\"\t\t\"101\" }");
+        i = New(true);
+        st = i.Check();
+        Is("a game update is noticed", !st.UpToDate);
+        i.Update(st.Package);
+        Is("the copy has the new game and still the mod", Text(copy + "TotallyAccurateBattlegrounds_Data/Managed/Assembly-CSharp.dll") == "code v2" && Text(copy + plugins + "HungerGames.Client.dll") == "client 1" && i.Check().UpToDate);
+
+        // 5. A damaged download changes nothing.
+        Put("package/client/" + plugins + "HungerGames.Client.dll", "client 2");
+        Put("package/client/" + maps + "C.hgmap", "map C");
+        Release("1.2.0");
+        st = i.Check();
+        File.WriteAllText(Path.Combine(_web, "files", st.Package.client.Single(f => f.path.EndsWith("C.hgmap")).sha256), "broken");
+        Is("damaged file is refused", Fails(() => i.Update(st.Package))?.Contains("пошкоджений") == true);
+        Is("and nothing changed", Text(copy + plugins + "HungerGames.Client.dll") == "client 1" && Text(copy + maps + "C.hgmap") == null);
+
+        // 6. Paths outside BepInEx.
+        foreach (string bad in new[] { "../x", "BepInEx/../../x", "/etc/x", "C:/x", "BepInEx\\..\\x/y", "TABG.exe", "BepInEx/a:b", "BepInEx/.. /x" })
+            Is("refuses path " + bad, Fails(() => Files.Inside(P("x"), bad)) != null);
+
+        // 7. A newer program, and nobody home.
+        File.WriteAllText(P("new.exe"), "program 2");
+        Release("1.2.0", " --updater \"" + P("new.exe") + "\" --updater-version 1.0.1");
+        st = i.Check();
+        Is("a newer program is seen and fetched", st.NewUpdater && System.Text.Encoding.ASCII.GetString(i.NewUpdater(st.Package)) == "program 2");
+        i.Update(st.Package);
+        Is("the fixed release installs after the damaged one", Text(copy + plugins + "HungerGames.Client.dll") == "client 2" && Text(copy + maps + "C.hgmap") == "map C");
+        listener.Stop();
+        Is("no connection gives a readable message", Fails(() => i.Check())?.Contains("Перевір інтернет") == true);
+        Environment.Exit(Environment.ExitCode);
+    }
+}

@@ -1,0 +1,25 @@
+{
+ "format": 1,
+ "package": {
+  "version": "2.0.0",
+  "notes": "Карта Survival Games 4 з Minecraft.",
+  "client": [
+   {
+    "path": "BepInEx/plugins/HungerGames.Client.dll",
+    "sha256": "76b021bb872eee36b6b0ca9cb34aa46c1c68713cb1691195b0890f25d1da6f1a",
+    "size": 2884096
+   }
+  ],
+  "server": [
+   {
+    "path": "BepInEx/plugins/HungerGames.Server.dll",
+    "sha256": "93e311cb6e8c9c735e3041b2ee9dbdaf572163683bd65bd3f20239b589754b79",
+    "size": 53248
+   }
+  ],
+  "updater": {
+   "version": "1.0.0",
+   "sha256": "88d644eda478be4dee289906e7d24aad00b535d81b75a5c48308ae566b496182"
+  }
+ }
+}
