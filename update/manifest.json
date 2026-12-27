@@ -1,12 +1,12 @@
 {
  "format": 1,
  "package": {
-  "version": "3.17.0",
-  "notes": "Оновитися мають усі: зі старішими версіями не грає. «Стандарт+»: лакі-блоки й ігрові автомати на карті, гаряча картопля, зілля-лотерея, перець чилі й картонна коробка. Спостерігач у «Стандарті» й «Стандарті+», коли вибула вся команда. У справжній грі ще не перевірено.",
+  "version": "3.18.0",
+  "notes": "Оновитися мають усі: зі старішими версіями не грає. Перегони: виправлення для машин, які не їхали. Nuke Slinger: рідкісний, один постріл, ширший вибух. Нова зброя: Prism Rifle, Arc Weaver, Blight Launcher. «Стандарт+»: гаряча картопля, зілля-лотерея, перець чилі й картонна коробка. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "c88a484b05b27fa96051922d0e0cccf290c6374cc567672fb2ee637b58797a07",
+    "sha256": "bc0cfd1bf1943b8180cc22388852039323b925641dca5b2e60a4961b1aa224fc",
     "size": 95744
    },
    {
@@ -36,12 +36,12 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Race.dll",
-    "sha256": "bd993e5037a267a57053dc7d14413a1288fc21807f31a97aad7f762347e91bf4",
-    "size": 90112
+    "sha256": "a2e53ce13f147ed5a61900c70ffaf1bf5cf7708703e4a91eaadfc4ba9cfa4f41",
+    "size": 92160
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "09bd206205829caf06b378109aad1c011083da020b0612b6e8466c32acb1f82d",
+    "sha256": "ca42fd3f8676908142a6f948fed3fe6721482888c75b1bdf08a01774012544c1",
     "size": 90624
    },
    {
@@ -51,8 +51,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "1dd08bc7bfd83f4358a2e79e278cfe3ba763a79fe3187eb2aabd8a9c95c0409e",
-    "size": 202752
+    "sha256": "4b756ada4fbe7573eef8d7a664b07ca690d2f954e7040cc395691b178aeb6cb8",
+    "size": 220672
    }
   ],
   "server": [
@@ -83,23 +83,23 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Race.dll",
-    "sha256": "bd993e5037a267a57053dc7d14413a1288fc21807f31a97aad7f762347e91bf4",
-    "size": 90112
+    "sha256": "a2e53ce13f147ed5a61900c70ffaf1bf5cf7708703e4a91eaadfc4ba9cfa4f41",
+    "size": 92160
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "b4fc9d1011d6f59d236d4858663555d94078e6d3fe7ebe8d226db7de8c65bb36",
+    "sha256": "388ef091c95ecd1bb816cd5220386804f309411e3ea32d009af6d96a4989926a",
     "size": 110592
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "09bd206205829caf06b378109aad1c011083da020b0612b6e8466c32acb1f82d",
+    "sha256": "ca42fd3f8676908142a6f948fed3fe6721482888c75b1bdf08a01774012544c1",
     "size": 90624
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "1dd08bc7bfd83f4358a2e79e278cfe3ba763a79fe3187eb2aabd8a9c95c0409e",
-    "size": 202752
+    "sha256": "4b756ada4fbe7573eef8d7a664b07ca690d2f954e7040cc395691b178aeb6cb8",
+    "size": 220672
    }
   ],
   "updater": {
