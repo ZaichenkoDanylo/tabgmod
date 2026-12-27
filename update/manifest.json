@@ -1,12 +1,12 @@
 {
  "format": 1,
  "package": {
-  "version": "3.18.0",
-  "notes": "Оновитися мають усі: зі старішими версіями не грає. Перегони: виправлення для машин, які не їхали. Nuke Slinger: рідкісний, один постріл, ширший вибух. Нова зброя: Prism Rifle, Arc Weaver, Blight Launcher. «Стандарт+»: гаряча картопля, зілля-лотерея, перець чилі й картонна коробка. У справжній грі ще не перевірено.",
+  "version": "3.19.0",
+  "notes": "Оновитися мають усі: зі старішими версіями не грає. «Стандарт+»: сім нових проклять (котик на екрані, гуска-переслідувачка, світ догори дриґом та інші) і лялька, що їх накладає, шість благословень і чотири предмети для сумки. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "bc0cfd1bf1943b8180cc22388852039323b925641dca5b2e60a4961b1aa224fc",
+    "sha256": "6e12578dd540e2bcf6fb5b280a833b462e7e55567893203ffa78752fe689deef",
     "size": 95744
    },
    {
@@ -51,8 +51,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "4b756ada4fbe7573eef8d7a664b07ca690d2f954e7040cc395691b178aeb6cb8",
-    "size": 220672
+    "sha256": "8828f0f5e7af569b47d9545ac8fa60b8dddc0e774b3482c49214cd0af76feab7",
+    "size": 271872
    }
   ],
   "server": [
@@ -88,7 +88,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "388ef091c95ecd1bb816cd5220386804f309411e3ea32d009af6d96a4989926a",
+    "sha256": "33a246161845a75f040986305e52810d82832af71a87d5f0ba3aff44b7fb5cac",
     "size": 110592
    },
    {
@@ -98,8 +98,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "4b756ada4fbe7573eef8d7a664b07ca690d2f954e7040cc395691b178aeb6cb8",
-    "size": 220672
+    "sha256": "8828f0f5e7af569b47d9545ac8fa60b8dddc0e774b3482c49214cd0af76feab7",
+    "size": 271872
    }
   ],
   "updater": {
