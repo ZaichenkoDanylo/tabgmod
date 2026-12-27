@@ -184,6 +184,18 @@ namespace HungerGames.Updater
         }
     }
 
+    public static class ServerFiles
+    {
+        /// <summary>Changes whenever one of the server's settings files does.</summary>
+        public static string Stamp(string server)
+        {
+            string config = Path.Combine(server, "BepInEx", "config");
+            IEnumerable<string> files = Directory.Exists(config) ? Directory.GetFiles(config, "hungergames.*") : new string[0];
+            return string.Join("|", files.Concat(new[] { Path.Combine(server, "game_settings.txt") }).OrderBy(f => f, StringComparer.Ordinal)
+                .Select(f => f + File.GetLastWriteTimeUtc(f).Ticks));
+        }
+    }
+
     /// <summary>The game modes that the installed mod knows. Its server part writes them to a file when it starts.</summary>
     public static class ServerModes
     {

@@ -95,6 +95,8 @@ namespace HungerGames.Updater
         }
 
         private readonly Func<string> _folder, _copyFolder;
+        /// <summary>How the files were when they were read.</summary>
+        private string _stamp;
         private readonly Downloader _downloader;
         private readonly List<Field> _fields = new List<Field>();
         private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000 };
@@ -210,7 +212,11 @@ namespace HungerGames.Updater
             _start.Click += async (s, e) => await Server("Запускаю сервер…", false, true);
             _stop.Click += async (s, e) => await Server("Зупиняю сервер…", true, false);
             _restart.Click += async (s, e) => await Server("Перезапускаю сервер…", true, true);
-            _timer.Tick += (s, e) => ShowState();
+            _timer.Tick += (s, e) =>
+            {
+                LoadIfChanged();
+                ShowState();
+            };
             VisibleChanged += (s, e) => _timer.Enabled = Visible;
         }
 
@@ -332,6 +338,7 @@ namespace HungerGames.Updater
                 return;
             try
             {
+                _stamp = ServerFiles.Stamp(folder);
                 _maps.Fill("Випадкова", ServerMaps.In(folder).Select(m => new Choice { Id = m, Name = Pretty(m) }));
                 _modes.Fill("Випадковий", ServerModes.In(folder).Select(m => new Choice { Id = m.Key, Name = m.Value }));
                 Dictionary<string, ModConfigFile> mods = ModFiles(folder);
@@ -356,11 +363,11 @@ namespace HungerGames.Updater
                 _maps.EnablePool();
                 _modes.EnablePool();
                 if (!File.Exists(ModConfigFile.PathIn(folder)))
-                    _message.Text = "Налаштувань мода ще немає. Запусти сервер один раз, зачекай хвилину і натисни «Скасувати зміни».";
+                    _message.Text = "Налаштувань мода ще немає. Запусти сервер один раз, зачекай хвилину, і вони з'являться тут.";
                 else if (!Value("Maps", "Map").Exists)
                     _message.Text = "Вибір карт з'явиться з версією мода 3.0 після першого запуску сервера.";
                 else if (!Value("Modes", "Mode").Exists)
-                    _message.Text = "Вибір режиму та «Без нової зброї» з'являться після першого запуску сервера з версією мода 3.6. Тоді натисни «Скасувати зміни».";
+                    _message.Text = "Вибір режиму та «Без нової зброї» з'являться після першого запуску сервера з версією мода 3.6.";
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
@@ -369,11 +376,14 @@ namespace HungerGames.Updater
             ShowState();
         }
 
-        /// <summary>Shows maps that were added or removed since the files were read, unless that would lose unsaved changes.</summary>
-        public void LoadNewMaps()
+        /// <summary>
+        /// Reads the files again if the server or somebody changed them since, or if maps were added or removed, unless
+        /// that would lose unsaved changes.
+        /// </summary>
+        public void LoadIfChanged()
         {
             string folder = _folder();
-            if (folder != null && Changed.Count == 0 && !ServerMaps.In(folder).SequenceEqual(_maps.Ids))
+            if (folder != null && Changed.Count == 0 && (!ServerMaps.In(folder).SequenceEqual(_maps.Ids) || ServerFiles.Stamp(folder) != _stamp))
                 LoadFiles();
         }
 

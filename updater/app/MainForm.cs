@@ -127,11 +127,11 @@ namespace HungerGames.Updater
             _check.Click += async (s, e) => await Check();
             _minecraft.Click += async (s, e) => await OpenTool("TABG-MinecraftMaps.exe");
             _cs2.Click += async (s, e) => await OpenTool("TABG-MapImport.exe");
-            // A map may have been added meanwhile.
+            // A map may have been added meanwhile, or the server has written its settings.
             Activated += (s, e) =>
             {
                 if (_host.Checked)
-                    _server.LoadNewMaps();
+                    _server.LoadIfChanged();
             };
             Shown += async (s, e) => await Check();
         }

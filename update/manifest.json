@@ -1,13 +1,13 @@
 {
  "format": 1,
  "package": {
-  "version": "3.12.1",
-  "notes": "Оновитися мають усі гравці й сервер: з версіями до 3.12 не грає. Для «Стандарт+» нові гранати (дуель, диско, вир, банани) і шість бафів. Пробний режим «Перегони». У справжній грі ще не перевірено.",
+  "version": "3.13.0",
+  "notes": "Оновитися мають усі гравці й сервер: зі старішими версіями не грає. Старт через 10 с із відліком, швидша зона, після смерті можна дивитися за іншими (← і →). Bubble Blaster більше не збиває з ніг, хук швидший і для однієї руки. Виправлено запізнілу перемогу й шкоду зони. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "d6966083f62a89612526069c73b1103b43fed5a630e84ada1ed1053b43133b3a",
-    "size": 94208
+    "sha256": "5b954912a6ec79b4e4426f61e2601f06193c0d3f4da41f0d4fc0e7e8fcc47655",
+    "size": 95744
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
@@ -51,8 +51,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "f41aeeb15cb5821f8ab156691ecb2bab949dacfc96ae2e6e5059acf97c91b554",
-    "size": 146944
+    "sha256": "90893430ce5f568ddacce71c20886ba6722d3087b2e76d327810a3745a649ea4",
+    "size": 147456
    }
   ],
   "server": [
@@ -88,8 +88,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "0f206a3aa0fcc212de4d6bd6930089bc41cdef8bf4bac3b166182c399eb75a81",
-    "size": 98304
+    "sha256": "c6ebf92b881b16765183ec5ffd33a82903657a7206071dffc72c28986edfd58d",
+    "size": 105472
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
@@ -98,13 +98,13 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "f41aeeb15cb5821f8ab156691ecb2bab949dacfc96ae2e6e5059acf97c91b554",
-    "size": 146944
+    "sha256": "90893430ce5f568ddacce71c20886ba6722d3087b2e76d327810a3745a649ea4",
+    "size": 147456
    }
   ],
   "updater": {
-   "version": "1.7.0",
-   "sha256": "61736fa4187b06fd6ee410ccbfe5598e08f4ee6a41599d1cf026ca70f6eb79ce"
+   "version": "1.7.1",
+   "sha256": "4f6bb121723af6f734b1a6db76bc0eee2f9cbdf1da59aa1259e52ed88058f952"
   },
   "tools": [
    {
