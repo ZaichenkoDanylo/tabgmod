@@ -1,12 +1,12 @@
 {
  "format": 1,
  "package": {
-  "version": "3.15.0",
-  "notes": "Спостерігач у «Стандарті» й «Стандарті+»: коли вибула вся команда, можна дивитися за іншими до кінця матчу. Відродження працюють як у звичайній грі. З 3.14 грає разом, зі старішими ні. У справжній грі ще не перевірено.",
+  "version": "3.16.0",
+  "notes": "Оновитися мають усі гравці й сервер. Лакі-блоки й ігрові автомати на карті «Стандарту+». Спостерігач у «Стандарті» й «Стандарті+», коли вибула вся команда. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "53c4c357f46390a7d0fb3b4a9fc4cad93d39b3f0900eddd4a4c7f325695b7141",
+    "sha256": "a4cdfb3a684312027298798fd891108ac4c31ebfbb682a75c8799f2ce99652b1",
     "size": 95744
    },
    {
@@ -41,8 +41,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "2ffb5537c42cc3eccb0be6d1273365415c8fa19e00abb57cf2e911fdb37181a4",
-    "size": 61440
+    "sha256": "fa4240f3aba916b067eab23e37b152fa111dfb0daf362dcfd78d18570730203f",
+    "size": 90112
    },
    {
     "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
@@ -88,13 +88,13 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "7ee35b0bbf4cf09cd4469a59588a053a9467905d6739a3af3c00ece7be9b68cf",
+    "sha256": "543c662d77d87b26b5ff91bac0371bed5b390360f374a9330070babb33bda52e",
     "size": 110592
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "2ffb5537c42cc3eccb0be6d1273365415c8fa19e00abb57cf2e911fdb37181a4",
-    "size": 61440
+    "sha256": "fa4240f3aba916b067eab23e37b152fa111dfb0daf362dcfd78d18570730203f",
+    "size": 90112
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -103,8 +103,8 @@
    }
   ],
   "updater": {
-   "version": "1.7.2",
-   "sha256": "947534d7ce53a770d1624d620ee027ab38061be26e8d8ee893c4ec8787c7a8c3"
+   "version": "1.7.3",
+   "sha256": "e07b1743186669229183d5fb9780e0788df28afa74795561a8befb3d9960e85e"
   },
   "tools": [
    {

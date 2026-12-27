@@ -162,12 +162,15 @@ namespace HungerGames.Updater
             Check("Server", "KickWithoutWeapons", "Відключати гравців без нової зброї в моді");
             InFile(first, ModConfigFile.Weapons, "Налаштування нової зброї діють після перезапуску сервера.");
 
-            Heading("Планшет, режим «Стандарт+»");
+            Heading("Режим «Стандарт+»");
             first = _fields.Count;
             Number("Tablet", "OnePer", "Один планшет на стільки речей", 0, 100000, "Менше число: планшетів більше. 0: планшетів немає.");
             Number("Tablet", "RevealSeconds", "Засвіченого гравця видно, с", 5, 120, null);
             Check("Test", "GiveTablets", "Тест: чотири планшети кожному, вибрати можна й себе");
-            InFile(first, ModConfigFile.Tablet, "Налаштування планшета діють після перезапуску сервера.");
+            Number("Lucky", "Blocks", "Лакі-блоків на карті", 0, 400, null);
+            Number("Lucky", "Machines", "Ігрових автоматів на карті", 0, 100, null);
+            Check("Test", "LuckyAtLanding", "Тест: шість лакі-блоків і автомат там, де приземлишся");
+            InFile(first, ModConfigFile.Tablet, "Налаштування «Стандарту+» діють після перезапуску сервера.");
 
             Heading("Перегони, пробний режим");
             first = _fields.Count;
@@ -424,7 +427,7 @@ namespace HungerGames.Updater
                 bool running = GameServer.IsRunning(folder);
                 restart = running && changed.Count > 0;
                 _message.Text = changed.Count == 0 && !cleaned ? "Змін немає."
-                    : running ? "Збережено. Подіє після наступного матчу, а зміни нової зброї, планшета й перегонів лише після перезапуску сервера."
+                    : running ? "Збережено. Подіє після наступного матчу, а зміни нової зброї, «Стандарту+» й перегонів лише після перезапуску сервера."
                     : "Збережено.";
                 List<string> lost = changed.Where((f, i) => f.Read() != wanted[i]).Select(f => f.Key).ToList();
                 if (lost.Count > 0)
