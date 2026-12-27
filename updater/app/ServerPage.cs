@@ -40,6 +40,8 @@ namespace HungerGames.Updater
         private sealed class Shuffle
         {
             private const string Random = "Random";
+            /// <summary>Still on trial: the server only shuffles these in when the list names them.</summary>
+            private static readonly string[] OnlyByName = { "Race" };
             public string Section, Key;
             public readonly ComboBox One = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
             public readonly CheckedListBox Pool = new CheckedListBox { CheckOnClick = true, Width = 260, Height = 112, IntegralHeight = false };
@@ -81,14 +83,14 @@ namespace HungerGames.Updater
             {
                 var wanted = new HashSet<string>(text.Split(',').Select(m => m.Replace(" ", "")).Where(m => m.Length > 0), StringComparer.OrdinalIgnoreCase);
                 for (int i = 0; i < Pool.Items.Count; i++)
-                    Pool.SetItemChecked(i, wanted.Count == 0 || wanted.Contains(((Choice)Pool.Items[i]).Id));
+                    Pool.SetItemChecked(i, wanted.Count == 0 ? !OnlyByName.Contains(((Choice)Pool.Items[i]).Id) : wanted.Contains(((Choice)Pool.Items[i]).Id));
             }
 
-            /// <summary>All ticked is an empty list, which means everything, also what comes later.</summary>
+            /// <summary>An empty list means everything but <see cref="OnlyByName"/>, also what comes later.</summary>
             private string ReadPool()
             {
                 List<string> ticked = Pool.CheckedItems.Cast<Choice>().Select(c => c.Id).ToList();
-                return ticked.Count == Pool.Items.Count ? "" : string.Join(", ", ticked);
+                return ticked.SequenceEqual(Ids.Except(OnlyByName)) ? "" : string.Join(", ", ticked);
             }
         }
 
@@ -128,7 +130,7 @@ namespace HungerGames.Updater
             _fields.AddRange(_maps.Fields());
 
             Heading("Матч");
-            Pick("General", "Weapons", "Зброя", null, "Mixed", "Уся, разом із новою", "Medieval", "Ближній бій, луки й арбалети");
+            Pick("General", "Weapons", "Зброя", "Стандартний режим завжди без нової зброї.", "Mixed", "Уся, разом із новою", "Medieval", "Ближній бій, луки й арбалети");
             Number("Arena", "ZoneStartRadius", "Радіус зони на початку, м", 0, 1000, "0: уся карта. Для 2–4 гравців спробуй 130.");
             Number("Timing", "FreezeSeconds", "Очікування на п'єдесталах, с", 0, 600, null);
             Number("Timing", "GraceSeconds", "До першого звуження зони, с", 0, 3600, null);

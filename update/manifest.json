@@ -1,13 +1,13 @@
 {
  "format": 1,
  "package": {
-  "version": "3.10.0",
-  "notes": "Стандартна карта TABG і стандартний режим на вибір. У справжній грі ще не перевірено.",
+  "version": "3.10.1",
+  "notes": "Стандартна карта TABG і стандартний режим на вибір, завжди без нової зброї. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "a0ab96801deacdc89aa7891391bf1eb7bf0fc1cdb310531a8631f08ba92eaa62",
-    "size": 93696
+    "sha256": "0148eb77d76f41e87e280e4b93f4f8dd7630b4e1e90bf9aeaac374c6c1373412",
+    "size": 94208
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
@@ -73,8 +73,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "59ae6689614a743d6febbdcde2b0c926978043fb2c430ef82e65eff6ad5a60ad",
-    "size": 97792
+    "sha256": "9e96cfc038d7afcd3d019f46660ca87ce64a7f5baa2efed8e4a15e340072a59b",
+    "size": 98304
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -83,8 +83,8 @@
    }
   ],
   "updater": {
-   "version": "1.5.0",
-   "sha256": "90097e2e072e26775d032b8f75a116ae4eeacd8b14d5191d10dca28366889b42"
+   "version": "1.5.1",
+   "sha256": "23ffee44bf99e59c33d1f3f0ffe8099d0bd1dc1d786a7b2ea1b3bee52aed9469"
   },
   "tools": [
    {
