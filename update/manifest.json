@@ -1,12 +1,12 @@
 {
  "format": 1,
  "package": {
-  "version": "3.11.0",
-  "notes": "Режим «Стандарт+» з планшетом. У програмі можна вибрати, де лежить копія гри з модом. У справжній грі ще не перевірено. Оновитися мають усі гравці.",
+  "version": "3.12.0",
+  "notes": "Оновитися мають усі гравці й сервер: з попередньою версією разом не грає. Для «Стандарт+» нові гранати (дуель, диско, вир, банани) і шість бафів. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "eda2c96f5d5a4b9aee74bd739a800771e2fd0ec30b89164da39a84d587ed62e7",
+    "sha256": "50588b34d601f44446afac5ed2c47ab06048c8d298fb9fcaa884a04854d73f5c",
     "size": 94208
    },
    {
@@ -46,8 +46,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "c91ad9c9d02b2038e4599b919ca14c7239072272c5ae86e2e437889f223ec157",
-    "size": 100352
+    "sha256": "9e3b025e6edfa44a520c5d2e4eb9bde0b6e4898190fab19a78ca0b62be3ca896",
+    "size": 146432
    }
   ],
   "server": [
@@ -78,7 +78,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "f5c2bd49ac8b4466995d17418c7a79faee60b94dc2f7faef5b08cea85b43d889",
+    "sha256": "d6840312a7029300350d0e4e9906f5b1c99a107d213d5bcf03d7a99594448c9c",
     "size": 98304
    },
    {
@@ -88,8 +88,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "c91ad9c9d02b2038e4599b919ca14c7239072272c5ae86e2e437889f223ec157",
-    "size": 100352
+    "sha256": "9e3b025e6edfa44a520c5d2e4eb9bde0b6e4898190fab19a78ca0b62be3ca896",
+    "size": 146432
    }
   ],
   "updater": {
