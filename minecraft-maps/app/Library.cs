@@ -13,7 +13,7 @@ namespace HungerGames.MinecraftMaps
     {
         private const string Extension = ".hgmap";
         // The mod's own; a player's map must not take their place, or it would no longer be the same as everyone's.
-        private static readonly string[] Taken = { "SurvivalGames4", "CatchingFire", "Libertas", "WinterWonderland", "EauDeSource", "Island" };
+        private static readonly string[] Taken = { "SurvivalGames4", "CatchingFire", "Libertas", "WinterWonderland", "EauDeSource", "Island", "TABG" };
 
         private readonly Settings _settings = Settings.Load(Settings.DefaultFolder);
         private readonly Steam _steam = Steam.Installed();
@@ -24,7 +24,7 @@ namespace HungerGames.MinecraftMaps
         /// <summary>The map folders of the modded copy and of the server, whichever this computer has.</summary>
         public List<(string Name, string Folder)> Targets()
         {
-            string client = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "tabg", "client");
+            string client = _settings.ModdedCopyFolder;
             string server = _settings.ServerFolder != null && Steam.IsServer(_settings.ServerFolder) ? _settings.ServerFolder : _steam.Server;
             var targets = new List<(string, string)>();
             if (File.Exists(Path.Combine(client, "BepInEx", "plugins", "HungerGames.Client.dll")))

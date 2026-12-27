@@ -1,12 +1,12 @@
 {
  "format": 1,
  "package": {
-  "version": "3.10.1",
-  "notes": "Стандартна карта TABG і стандартний режим на вибір, завжди без нової зброї. У справжній грі ще не перевірено.",
+  "version": "3.11.0",
+  "notes": "Режим «Стандарт+» з планшетом. У програмі можна вибрати, де лежить копія гри з модом. У справжній грі ще не перевірено. Оновитися мають усі гравці.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "0148eb77d76f41e87e280e4b93f4f8dd7630b4e1e90bf9aeaac374c6c1373412",
+    "sha256": "eda2c96f5d5a4b9aee74bd739a800771e2fd0ec30b89164da39a84d587ed62e7",
     "size": 94208
    },
    {
@@ -33,6 +33,11 @@
     "path": "BepInEx/plugins/HungerGames.Maps/WinterWonderland.hgmap",
     "sha256": "333ef0225b5a8a70cc369d93af86c9a3fa45914d68d8773848578bc39802bcf5",
     "size": 2808941
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Tablet.dll",
+    "sha256": "2ffb5537c42cc3eccb0be6d1273365415c8fa19e00abb57cf2e911fdb37181a4",
+    "size": 61440
    },
    {
     "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
@@ -73,8 +78,13 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "9e96cfc038d7afcd3d019f46660ca87ce64a7f5baa2efed8e4a15e340072a59b",
+    "sha256": "f5c2bd49ac8b4466995d17418c7a79faee60b94dc2f7faef5b08cea85b43d889",
     "size": 98304
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Tablet.dll",
+    "sha256": "2ffb5537c42cc3eccb0be6d1273365415c8fa19e00abb57cf2e911fdb37181a4",
+    "size": 61440
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -83,19 +93,19 @@
    }
   ],
   "updater": {
-   "version": "1.5.1",
-   "sha256": "23ffee44bf99e59c33d1f3f0ffe8099d0bd1dc1d786a7b2ea1b3bee52aed9469"
+   "version": "1.6.0",
+   "sha256": "3c0a894723b3f1a05c0da706a6403da0c7aff5b9736d37252b72a261022ec845"
   },
   "tools": [
    {
     "name": "TABG-MapImport.exe",
-    "sha256": "b280e6e85f31fee5c42a3242d53882e98cbb0b7c28ddc9a48ba2bcfd8c1f0fb9",
-    "size": 86528
+    "sha256": "52449fae2f25cd0836c908d3abec9bd7477922823f4bf06560e96fe895e08b00",
+    "size": 87040
    },
    {
     "name": "TABG-MinecraftMaps.exe",
-    "sha256": "3e6322a4dc7688aeca93066d2f7274eb7d3dc24c7375a873cdff50737b84e610",
-    "size": 248320
+    "sha256": "9dd1702cc40235cf6ce53e1774bac79f9c3b3c843fb0ab868f47982e4c5ffe23",
+    "size": 248832
    }
   ]
  }

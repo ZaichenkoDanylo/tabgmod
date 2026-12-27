@@ -231,6 +231,18 @@ internal static class Tests
         Is("a new version of the tool replaces it, and a mod release keeps it", File.ReadAllText(i.Tool("Maps.exe", i.Check().Package)) == "maps 2");
         Is("without a connection the tool that is here is used", i.Tool("Maps.exe", null) == tool);
 
+        // Another place for the copy.
+        Directory.CreateDirectory(P("disk/there/client"));
+        Is("a chosen folder gets a folder for the copy", ModdedCopy.RootIn(P("disk"), steam.Game) == P("disk/TABG-mod") && Directory.Exists(P("disk/TABG-mod")) && ModdedCopy.RootIn(P("disk/TABG-mod"), steam.Game) == P("disk/TABG-mod"));
+        Put("disk/there/client/TotallyAccurateBattlegrounds.exe", "x");
+        Is("a copy that is there already is kept", ModdedCopy.RootIn(P("disk/there")) == P("disk/there") && ModdedCopy.RootIn(P("disk/there/client")) == P("disk/there"));
+        Is("the copy can't go into the game or the server", Fails(() => ModdedCopy.RootIn(Path.Combine(steam.Game, "x"), steam.Game)) != null && Fails(() => ModdedCopy.RootIn(steam.Server + "/", steam.Game, steam.Server)) != null && Fails(() => ModdedCopy.RootIn(steam.Game + "2", steam.Game)) == null);
+        var place = Settings.Load(P("place"));
+        Is("without a choice it is the usual place", place.ModdedCopyFolder == Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "tabg", "client"));
+        place.ModdedCopyRoot = P("disk/there");
+        place.Save();
+        Is("the choice is remembered", Settings.Load(P("place")).ModdedCopyFolder == P("disk/there/client"));
+
         // 8. The server's settings.
         string cfg = P(server + "BepInEx/config/hungergames.server.cfg"), txt = P(server + "game_settings.txt");
         File.WriteAllText(cfg, "## Settings file\r\n\r\n[General]\r\n\r\n## Mixed or Medieval.\r\n# Default value: Mixed\r\nWeapons = Mixed\r\n\r\n## Old choice\r\nMap = SurvivalGames4\r\n\r\nKickWithoutMod = true\r\n\r\n[Maps]\r\n\r\n## Map = Random is the default\r\nMap = Random\r\n\r\nRandomFrom = \r\n");
@@ -272,7 +284,7 @@ internal static class Tests
         using (var report = new System.IO.Compression.ZipArchive(File.OpenRead(P("report.zip"))))
         {
             string all = string.Join("\n", report.Entries.Select(e => { using (var r = new StreamReader(e.Open())) return e.FullName + "\n" + r.ReadToEnd(); }));
-            Is("the report has the logs and settings, but not the password", all.Contains("WinterWonderland is ready") && all.Contains("client/files.txt") && all.Contains("MaxPlayers=8") && !all.Contains("secret"));
+            Is("the report has the logs and settings, but not the password", all.Contains("WinterWonderland is ready") && all.Contains("client/files.txt") && all.Contains("server/hungergames.modes.txt") && all.Contains("server/hungergames.server.cfg") && all.Contains("MaxPlayers=8") && !all.Contains("secret"));
         }
         Is("no server runs from here", !GameServer.IsRunning(P(server)));
         listener.Stop();

@@ -20,15 +20,12 @@ namespace HungerGames.Updater
                 if (server != null)
                 {
                     Copy(archive, server, "server/", "BepInEx/LogOutput.log");
-                    Copy(archive, server, "server/", "BepInEx/config/hungergames.server.cfg");
-                    Copy(archive, server, "server/", "BepInEx/config/hungergames.server.cfg.bak");
-                    Copy(archive, server, "server/", "BepInEx/config/hungergames.weapons.cfg");
-                    Copy(archive, server, "server/", "BepInEx/config/hungergames.played.txt");
+                    CopySettings(archive, server, "server/");
                     Copy(archive, server, "server/", "game_settings.txt");
                     Add(archive, "server/files.txt", List(server));
                 }
                 Copy(archive, client, "client/", "BepInEx/LogOutput.log");
-                Copy(archive, client, "client/", "BepInEx/config/hungergames.client.cfg");
+                CopySettings(archive, client, "client/");
                 Add(archive, "client/files.txt", List(client));
             }
         }
@@ -56,6 +53,15 @@ namespace HungerGames.Updater
 
         public static string WithoutSecrets(string text) =>
             Regex.Replace(text, @"(?im)(password[ \t]*[=:][ \t]*)[^\r\n]+", "$1(hidden)");
+
+        /// <summary>What the parts of the mod keep in BepInEx's config folder.</summary>
+        private static void CopySettings(ZipArchive archive, string folder, string prefix)
+        {
+            string config = Path.Combine(folder, "BepInEx", "config");
+            if (Directory.Exists(config))
+                foreach (string path in Directory.GetFiles(config, "hungergames.*"))
+                    Copy(archive, folder, prefix, "BepInEx/config/" + Path.GetFileName(path));
+        }
 
         private static void Copy(ZipArchive archive, string folder, string prefix, string name)
         {

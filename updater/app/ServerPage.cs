@@ -18,8 +18,8 @@ namespace HungerGames.Updater
         private sealed class Field
         {
             public string Section, Key;
-            /// <summary>In the weapons' file, which the server reads only when it starts.</summary>
-            public bool Weapons;
+            /// <summary>The mod's file it is in. The server reads the files of the weapons and the tablet only when it starts.</summary>
+            public string File = ModConfigFile.Arena;
             public Control Control;
             public Func<string> Read;
             public Action<string> Show;
@@ -94,7 +94,7 @@ namespace HungerGames.Updater
             }
         }
 
-        private readonly Func<string> _folder;
+        private readonly Func<string> _folder, _copyFolder;
         private readonly Downloader _downloader;
         private readonly List<Field> _fields = new List<Field>();
         private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000 };
@@ -112,9 +112,10 @@ namespace HungerGames.Updater
 
         private static Button Button(string text) => new Button { Text = text, AutoSize = true, Height = 32 };
 
-        public ServerPage(Func<string> folder, Downloader downloader)
+        public ServerPage(Func<string> folder, Func<string> copyFolder, Downloader downloader)
         {
             _folder = folder;
+            _copyFolder = copyFolder;
             _downloader = downloader;
             Dock = DockStyle.Fill;
 
@@ -156,11 +157,14 @@ namespace HungerGames.Updater
             Number("Server", "Frequency", "Як часто трапляється", 0, 5, "1: приблизно кожна п'ята зброя, 2: удвічі частіше, 0: вимкнено.", 1);
             Check("Test", "GiveAll", "Тест: уся нова зброя лежить біля кожного гравця на старті");
             Check("Server", "KickWithoutWeapons", "Відключати гравців без нової зброї в моді");
-            foreach (Field field in _fields.Skip(first))
-                field.Weapons = true;
-            var note = new Label { Text = "Налаштування нової зброї діють після перезапуску сервера.", AutoSize = true, ForeColor = SystemColors.GrayText };
-            _table.Controls.Add(note);
-            _table.SetColumnSpan(note, 2);
+            InFile(first, ModConfigFile.Weapons, "Налаштування нової зброї діють після перезапуску сервера.");
+
+            Heading("Планшет, режим «Стандарт+»");
+            first = _fields.Count;
+            Number("Tablet", "OnePer", "Один планшет на стільки речей", 0, 100000, "Менше число: планшетів більше. 0: планшетів немає.");
+            Number("Tablet", "RevealSeconds", "Засвіченого гравця видно, с", 5, 120, null);
+            Check("Test", "GiveTablets", "Тест: чотири планшети кожному, вибрати можна й себе");
+            InFile(first, ModConfigFile.Tablet, "Налаштування планшета діють після перезапуску сервера.");
 
             Heading("Сервер");
             TextField("ServerName", "Назва", "Лише англійські слова зі списку, дозволеного TABG.");
@@ -237,6 +241,20 @@ namespace HungerGames.Updater
             _table.Controls.Add(cell);
         }
 
+        /// <summary>Says which file the fields from this one on belong to, and shows a note below them.</summary>
+        private void InFile(int first, string file, string text)
+        {
+            foreach (Field field in _fields.Skip(first))
+                field.File = file;
+            var note = new Label { Text = text, AutoSize = true, ForeColor = SystemColors.GrayText };
+            _table.Controls.Add(note);
+            _table.SetColumnSpan(note, 2);
+        }
+
+        /// <summary>The mod's files, by name.</summary>
+        private static Dictionary<string, ModConfigFile> ModFiles(string folder) =>
+            new[] { ModConfigFile.Arena, ModConfigFile.Weapons, ModConfigFile.Tablet }.ToDictionary(n => n, n => new ModConfigFile(folder, n));
+
         private void Number(string section, string key, string name, decimal least, decimal most, string tip, int decimals = 0)
         {
             var box = new NumericUpDown { Minimum = least, Maximum = most, DecimalPlaces = decimals, Increment = most == 1 ? 0.1m : 1, Width = 110 };
@@ -309,8 +327,8 @@ namespace HungerGames.Updater
             {
                 _maps.Fill("Випадкова", ServerMaps.In(folder).Select(m => new Choice { Id = m, Name = Pretty(m) }));
                 _modes.Fill("Випадковий", ServerModes.In(folder).Select(m => new Choice { Id = m.Key, Name = m.Value }));
-                var mod = new ModConfigFile(folder);
-                var weapons = new ModConfigFile(folder, ModConfigFile.Weapons);
+                Dictionary<string, ModConfigFile> mods = ModFiles(folder);
+                ModConfigFile mod = mods[ModConfigFile.Arena];
                 var game = new GameSettingsFile(folder);
                 // Mods before 3.6 don't know this value.
                 var weaponChoices = (ComboBox)Value("General", "Weapons").Control;
@@ -321,7 +339,7 @@ namespace HungerGames.Updater
                     weaponChoices.Items.Insert(1, _classic);
                 foreach (Field field in _fields)
                 {
-                    string text = (field.Weapons ? weapons : field.InMod ? (SettingsFile)mod : game).Get(field.Section, field.Key);
+                    string text = (field.InMod ? (SettingsFile)mods[field.File] : game).Get(field.Section, field.Key);
                     // Without the key the server uses a default that the window doesn't know. Texts are simply empty then.
                     field.Control.Enabled = text != null || (!field.InMod && field.Control is TextBox);
                     field.Show(text ?? "");
@@ -373,16 +391,14 @@ namespace HungerGames.Updater
                 List<string> unknown = names.Length == 0 ? new List<string>() : await Task.Run(() => AllowedWords.Unknown(_downloader, names));
 
                 // Read the files again: the server or a person may have changed other lines meanwhile.
-                var mod = new ModConfigFile(folder);
-                var weapons = new ModConfigFile(folder, ModConfigFile.Weapons);
+                Dictionary<string, ModConfigFile> mods = ModFiles(folder);
                 var game = new GameSettingsFile(folder);
                 foreach (Field field in changed)
-                    (field.Weapons ? weapons : field.InMod ? (SettingsFile)mod : game).Set(field.Section, field.Key, field.Read());
-                bool cleaned = mod.RemoveLeftovers();
-                if (changed.Any(f => f.Weapons))
-                    weapons.Save();
-                if (cleaned || changed.Any(f => f.InMod && !f.Weapons))
-                    mod.Save();
+                    (field.InMod ? (SettingsFile)mods[field.File] : game).Set(field.Section, field.Key, field.Read());
+                bool cleaned = mods[ModConfigFile.Arena].RemoveLeftovers();
+                foreach (KeyValuePair<string, ModConfigFile> file in mods)
+                    if ((cleaned && file.Key == ModConfigFile.Arena) || changed.Any(f => f.InMod && f.File == file.Key))
+                        file.Value.Save();
                 if (changed.Any(f => !f.InMod))
                     game.Save();
 
@@ -390,7 +406,7 @@ namespace HungerGames.Updater
                 bool running = GameServer.IsRunning(folder);
                 restart = running && changed.Count > 0;
                 _message.Text = changed.Count == 0 && !cleaned ? "Змін немає."
-                    : running ? "Збережено. Подіє після наступного матчу, а зміни нової зброї лише після перезапуску сервера."
+                    : running ? "Збережено. Подіє після наступного матчу, а зміни нової зброї та планшета лише після перезапуску сервера."
                     : "Збережено.";
                 List<string> lost = changed.Where((f, i) => f.Read() != wanted[i]).Select(f => f.Key).ToList();
                 if (lost.Count > 0)
@@ -426,7 +442,7 @@ namespace HungerGames.Updater
             _report.Enabled = false;
             try
             {
-                await Task.Run(() => Report.Write(zip, folder, ModdedCopy.DefaultFolder, about));
+                await Task.Run(() => Report.Write(zip, folder, _copyFolder(), about));
                 _message.Text = "Журнали лежать на робочому столі: HungerGames-logs.zip. Пароля сервера в них немає.";
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)

@@ -26,13 +26,44 @@ namespace HungerGames.Updater
             Folder = folder;
         }
 
-        public string Folder { get; }
+        /// <summary>Always called "client": the tool chooses that name.</summary>
+        public string Folder { get; set; }
 
-        public static string DefaultFolder =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "tabg", "client");
+        /// <summary>
+        /// The root for a copy in the folder that a player chose. The tool puts more than the copy there, so it gets a
+        /// folder of its own, unless there is a copy already.
+        /// </summary>
+        public static string RootIn(string chosen, params string[] games)
+        {
+            string full = Path.GetFullPath(chosen);
+            foreach (string game in games)
+                if (game != null && (Slash(full) + "\\").StartsWith(Slash(Path.GetFullPath(game)) + "\\", StringComparison.OrdinalIgnoreCase))
+                    throw new UserException("Це папка самої гри або сервера. Обери іншу: копія має лежати окремо.");
+            if (HasGame(full) && string.Equals(Path.GetFileName(full), "client", StringComparison.OrdinalIgnoreCase))
+                return Path.GetDirectoryName(full);
+            string root = HasGame(Path.Combine(full, "client")) || Path.GetFileName(full) == OwnName ? full : Path.Combine(full, OwnName);
+            string test = Path.Combine(root, "test.tmp");
+            try
+            {
+                Directory.CreateDirectory(root);
+                File.WriteAllText(test, "");
+                File.Delete(test);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                throw new UserException("У цю папку не вдається записати: " + e.Message + " Обери іншу.", e);
+            }
+            return root;
+        }
+
+        private const string OwnName = "TABG-mod";
+
+        private static string Slash(string path) => path.Replace('/', '\\').TrimEnd('\\');
+
+        private static bool HasGame(string folder) => File.Exists(Path.Combine(folder, "TotallyAccurateBattlegrounds.exe"));
 
         public bool Exists =>
-            File.Exists(Path.Combine(Folder, "TotallyAccurateBattlegrounds.exe"))
+            HasGame(Folder)
             && File.Exists(Path.Combine(Folder, "BepInEx", "core", "BepInEx.Preloader.dll"));
 
         /// <summary>Make the copy, or bring it up to date with the game in Steam.</summary>
@@ -101,6 +132,7 @@ namespace HungerGames.Updater
                 StandardErrorEncoding = Encoding.UTF8,
                 WorkingDirectory = Path.GetDirectoryName(_toolPath),
             };
+            start.EnvironmentVariables["TABG_HOME"] = Path.GetDirectoryName(Folder);
             using (var process = new Process { StartInfo = start })
             {
                 string last = null;
