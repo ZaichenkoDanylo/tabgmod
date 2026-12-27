@@ -1,12 +1,12 @@
 {
  "format": 1,
  "package": {
-  "version": "3.16.0",
-  "notes": "Оновитися мають усі гравці й сервер. Лакі-блоки й ігрові автомати на карті «Стандарту+». Спостерігач у «Стандарті» й «Стандарті+», коли вибула вся команда. У справжній грі ще не перевірено.",
+  "version": "3.17.0",
+  "notes": "Оновитися мають усі: зі старішими версіями не грає. «Стандарт+»: лакі-блоки й ігрові автомати на карті, гаряча картопля, зілля-лотерея, перець чилі й картонна коробка. Спостерігач у «Стандарті» й «Стандарті+», коли вибула вся команда. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "a4cdfb3a684312027298798fd891108ac4c31ebfbb682a75c8799f2ce99652b1",
+    "sha256": "c88a484b05b27fa96051922d0e0cccf290c6374cc567672fb2ee637b58797a07",
     "size": 95744
    },
    {
@@ -41,8 +41,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "fa4240f3aba916b067eab23e37b152fa111dfb0daf362dcfd78d18570730203f",
-    "size": 90112
+    "sha256": "09bd206205829caf06b378109aad1c011083da020b0612b6e8466c32acb1f82d",
+    "size": 90624
    },
    {
     "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
@@ -51,8 +51,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "cfec3a2fba1b1af0d87aed803a52bbc71d275c6b6b57203ea22615daaca5078d",
-    "size": 178176
+    "sha256": "1dd08bc7bfd83f4358a2e79e278cfe3ba763a79fe3187eb2aabd8a9c95c0409e",
+    "size": 202752
    }
   ],
   "server": [
@@ -88,18 +88,18 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "543c662d77d87b26b5ff91bac0371bed5b390360f374a9330070babb33bda52e",
+    "sha256": "b4fc9d1011d6f59d236d4858663555d94078e6d3fe7ebe8d226db7de8c65bb36",
     "size": 110592
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "fa4240f3aba916b067eab23e37b152fa111dfb0daf362dcfd78d18570730203f",
-    "size": 90112
+    "sha256": "09bd206205829caf06b378109aad1c011083da020b0612b6e8466c32acb1f82d",
+    "size": 90624
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "cfec3a2fba1b1af0d87aed803a52bbc71d275c6b6b57203ea22615daaca5078d",
-    "size": 178176
+    "sha256": "1dd08bc7bfd83f4358a2e79e278cfe3ba763a79fe3187eb2aabd8a9c95c0409e",
+    "size": 202752
    }
   ],
   "updater": {
