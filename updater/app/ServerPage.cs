@@ -1,0 +1,366 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace HungerGames.Updater
+{
+    /// <summary>The host's tab: which map comes next, the match's and the server's settings, start and stop.</summary>
+    internal sealed class ServerPage : UserControl
+    {
+        /// <summary>One setting: where it is kept and how the window shows it.</summary>
+        private sealed class Field
+        {
+            public string Section, Key;
+            public Control Control;
+            public Func<string> Read;
+            public Action<string> Show;
+            /// <summary>The file has this key.</summary>
+            public bool Exists;
+            /// <summary>The value right after loading. Only what differs from it is saved.</summary>
+            public string Shown;
+            public bool InMod => Section != null;
+        }
+
+        private sealed class Choice
+        {
+            public string Id, Name;
+            public override string ToString() => Name;
+        }
+
+        private readonly Func<string> _folder;
+        private readonly Downloader _downloader;
+        private readonly List<Field> _fields = new List<Field>();
+        private readonly ToolTip _tips = new ToolTip { AutoPopDelay = 20000 };
+
+        private readonly Label _state = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 12, 3) };
+        private readonly Button _start = Button("Запустити"), _stop = Button("Зупинити"), _restart = Button("Перезапустити");
+        private readonly Button _save = Button("Зберегти"), _reload = Button("Скасувати зміни"), _files = Button("Відкрити папку сервера");
+        private readonly Label _message = new Label { AutoSize = true, MaximumSize = new Size(600, 0), Margin = new Padding(3, 6, 3, 6) };
+        private readonly ComboBox _map = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
+        private readonly CheckedListBox _pool = new CheckedListBox { CheckOnClick = true, Width = 260, Height = 112, IntegralHeight = false };
+        private readonly TableLayoutPanel _table = new TableLayoutPanel { AutoSize = true, ColumnCount = 2 };
+        private readonly Timer _timer = new Timer { Interval = 2000 };
+        private bool _busy;
+
+        private static Button Button(string text) => new Button { Text = text, AutoSize = true, Height = 32 };
+
+        public ServerPage(Func<string> folder, Downloader downloader)
+        {
+            _folder = folder;
+            _downloader = downloader;
+            Dock = DockStyle.Fill;
+
+            Heading("Карта");
+            Row("Наступна карта", _map, null);
+            Row("Випадкова обирається з", _pool, "Якщо позначено все, нові карти теж потраплятимуть у вибір.");
+            _fields.Add(new Field { Section = "Maps", Key = "Map", Control = _map, Read = () => ((Choice)_map.SelectedItem)?.Id ?? ServerMaps.Random, Show = ShowMap });
+            _fields.Add(new Field { Section = "Maps", Key = "RandomFrom", Control = _pool, Read = ReadPool, Show = ShowPool });
+            _map.SelectedIndexChanged += (s, e) => _pool.Enabled = Value("Maps", "RandomFrom")?.Exists == true && ((Choice)_map.SelectedItem)?.Id == ServerMaps.Random;
+
+            Heading("Матч");
+            Pick("General", "Weapons", "Зброя", null, "Mixed", "Уся", "Medieval", "Ближній бій, луки й арбалети");
+            Number("Arena", "ZoneStartRadius", "Радіус зони на початку, м", 0, 1000, "0: уся карта. Для 2–4 гравців спробуй 130.");
+            Number("Timing", "FreezeSeconds", "Очікування на п'єдесталах, с", 0, 600, null);
+            Number("Timing", "GraceSeconds", "До першого звуження зони, с", 0, 3600, null);
+            Number("Timing", "ShrinkSeconds", "Одне звуження триває, с", 1, 3600, null);
+            Number("Timing", "HoldSeconds", "Пауза між звуженнями, с", 0, 3600, null);
+            Number("Timing", "ZoneDamagePerSecond", "Шкода поза зоною за секунду", 0, 1000, null, 1);
+            Number("Arena", "Seed", "Число для круглої арени", int.MinValue, int.MaxValue, "Інше число дає інший рельєф. 0: новий щоматчу.");
+            Check("Test", "SoloTest", "Соло-тест: матч починається з одним гравцем");
+            Check("General", "KickWithoutMod", "Відключати гравців без мода");
+
+            Heading("Сервер");
+            TextField("ServerName", "Назва", "Лише англійські слова зі списку, дозволеного TABG.");
+            TextField("ServerDescription", "Опис", "Теж лише дозволені слова. /n: новий рядок.");
+            TextField("Password", "Пароль", "Порожньо: без пароля.");
+            Number(null, "MaxPlayers", "Найбільше гравців", 1, 253, "На карті Hunger Games місць не більше, ніж п'єдесталів.");
+            Pick(null, "TeamMode", "Команди", "Мод розрахований на гру поодинці.", "SOLO", "Кожен за себе", "DUO", "По двоє", "SQUAD", "По четверо");
+            Number(null, "PlayersToStart", "Скільки гравців запускає відлік", 1, 253, "Постав кількість друзів, щоб ніхто не спізнився.");
+            Number(null, "Countdown", "Відлік перед матчем, с", 1, 3600, null);
+            Check(null, "UseTimedForceStart", "Починати, якщо всіх чекаємо надто довго");
+            Number(null, "MinPlayersToForceStart", "Для цього треба гравців щонайменше", 1, 253, null);
+            Number(null, "ForceStartTime", "І чекати, с", 0, 86400, null);
+
+            // Scrolling the page mustn't change the number or choice under the mouse.
+            foreach (Field field in _fields.Where(f => f.Control is NumericUpDown || f.Control is ComboBox))
+                field.Control.MouseWheel += (s, e) =>
+                {
+                    if (e is HandledMouseEventArgs handled)
+                        handled.Handled = true;
+                };
+
+            var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8, 8, 8, 0) };
+            top.Controls.AddRange(new Control[] { _state, _start, _stop, _restart });
+            var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(8) };
+            bottom.Controls.AddRange(new Control[] { _save, _reload, _files, _message });
+            var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(8) };
+            scroll.Controls.Add(_table);
+            Controls.Add(scroll);
+            Controls.Add(top);
+            Controls.Add(bottom);
+
+            _save.Click += async (s, e) => await Save();
+            _reload.Click += (s, e) => LoadFiles();
+            _files.Click += (s, e) => Process.Start(_folder());
+            _start.Click += async (s, e) => await Server("Запускаю сервер…", false, true);
+            _stop.Click += async (s, e) => await Server("Зупиняю сервер…", true, false);
+            _restart.Click += async (s, e) => await Server("Перезапускаю сервер…", true, true);
+            _timer.Tick += (s, e) => ShowState();
+            VisibleChanged += (s, e) => _timer.Enabled = Visible;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _timer.Dispose();
+                _tips.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        // ---- building the rows
+
+        private void Heading(string text)
+        {
+            var label = new Label { Text = text, AutoSize = true, Font = new Font("Segoe UI Semibold", 11f), Margin = new Padding(3, 12, 3, 4) };
+            _table.Controls.Add(label);
+            _table.SetColumnSpan(label, 2);
+        }
+
+        private void Row(string name, Control control, string tip)
+        {
+            _table.Controls.Add(new Label { Text = name, AutoSize = true, Margin = new Padding(3, 7, 12, 3) });
+            if (tip == null)
+            {
+                _table.Controls.Add(control);
+                return;
+            }
+            _tips.SetToolTip(control, tip);
+            var cell = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(0) };
+            cell.Controls.Add(control);
+            cell.Controls.Add(new Label { Text = tip, AutoSize = true, ForeColor = SystemColors.GrayText, MaximumSize = new Size(300, 0), Margin = new Padding(3, 0, 3, 5) });
+            _table.Controls.Add(cell);
+        }
+
+        private void Number(string section, string key, string name, decimal least, decimal most, string tip, int decimals = 0)
+        {
+            var box = new NumericUpDown { Minimum = least, Maximum = most, DecimalPlaces = decimals, Width = 110 };
+            Row(name, box, tip);
+            _fields.Add(new Field
+            {
+                Section = section, Key = key, Control = box,
+                Read = () => box.Value.ToString("0.###", CultureInfo.InvariantCulture),
+                Show = text =>
+                {
+                    decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal value);
+                    // Show 7.5 as 7.5 even where whole numbers are usual.
+                    box.DecimalPlaces = Math.Max(decimals, value == Math.Truncate(value) ? 0 : 2);
+                    box.Value = Math.Max(least, Math.Min(most, value));
+                },
+            });
+        }
+
+        private void Check(string section, string key, string name)
+        {
+            var box = new CheckBox { Text = name, AutoSize = true };
+            _table.Controls.Add(box);
+            _table.SetColumnSpan(box, 2);
+            _fields.Add(new Field
+            {
+                Section = section, Key = key, Control = box,
+                Read = () => box.Checked ? "true" : "false",
+                Show = text => box.Checked = text.Equals("true", StringComparison.OrdinalIgnoreCase),
+            });
+        }
+
+        private void TextField(string key, string name, string tip)
+        {
+            var box = new TextBox { Width = 300 };
+            Row(name, box, tip);
+            _fields.Add(new Field { Key = key, Control = box, Read = () => box.Text.Trim(), Show = text => box.Text = text });
+        }
+
+        private void Pick(string section, string key, string name, string tip, params string[] choices)
+        {
+            var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
+            for (int i = 0; i < choices.Length; i += 2)
+                box.Items.Add(new Choice { Id = choices[i], Name = choices[i + 1] });
+            Row(name, box, tip);
+            _fields.Add(new Field
+            {
+                Section = section, Key = key, Control = box,
+                Read = () => ((Choice)box.SelectedItem)?.Id ?? choices[0],
+                Show = text => box.SelectedItem = box.Items.Cast<Choice>().FirstOrDefault(c => c.Id.Equals(text, StringComparison.OrdinalIgnoreCase)) ?? box.Items[0],
+            });
+        }
+
+        private Field Value(string section, string key) => _fields.FirstOrDefault(f => f.Section == section && f.Key == key);
+
+        // ---- maps
+
+        private static string Pretty(string map) =>
+            map == ServerMaps.Island ? "Кругла арена" : Regex.Replace(map, "(?<=[a-z])(?=[A-Z0-9])", " ");
+
+        private void ShowMap(string text)
+        {
+            string wanted = text.Replace(" ", "");
+            _map.SelectedItem = _map.Items.Cast<Choice>().FirstOrDefault(c => c.Id.Equals(wanted, StringComparison.OrdinalIgnoreCase)) ?? _map.Items[0];
+        }
+
+        private void ShowPool(string text)
+        {
+            var wanted = new HashSet<string>(text.Split(',').Select(m => m.Replace(" ", "")).Where(m => m.Length > 0), StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < _pool.Items.Count; i++)
+                _pool.SetItemChecked(i, wanted.Count == 0 || wanted.Contains(((Choice)_pool.Items[i]).Id));
+        }
+
+        /// <summary>All or none ticked is an empty list, which means all maps, also those that come later.</summary>
+        private string ReadPool()
+        {
+            List<string> ticked = _pool.CheckedItems.Cast<Choice>().Select(c => c.Id).ToList();
+            return ticked.Count == _pool.Items.Count ? "" : string.Join(", ", ticked);
+        }
+
+        // ---- loading and saving
+
+        public void LoadFiles()
+        {
+            string folder = _folder();
+            _message.Text = "";
+            _save.Enabled = _reload.Enabled = _files.Enabled = folder != null;
+            if (folder == null)
+                return;
+            try
+            {
+                _map.Items.Clear();
+                _pool.Items.Clear();
+                _map.Items.Add(new Choice { Id = ServerMaps.Random, Name = "Випадкова" });
+                foreach (string map in ServerMaps.In(folder))
+                {
+                    var choice = new Choice { Id = map, Name = Pretty(map) };
+                    _map.Items.Add(choice);
+                    _pool.Items.Add(choice);
+                }
+                var mod = new ModConfigFile(folder);
+                var game = new GameSettingsFile(folder);
+                foreach (Field field in _fields)
+                {
+                    string text = (field.InMod ? (SettingsFile)mod : game).Get(field.Section, field.Key);
+                    // Without the key the server uses a default that the window doesn't know. Texts are simply empty then.
+                    field.Control.Enabled = text != null || (!field.InMod && field.Control is TextBox);
+                    field.Show(text ?? "");
+                    field.Exists = text != null;
+                    field.Shown = field.Read();
+                }
+                _pool.Enabled = Value("Maps", "RandomFrom").Exists && ((Choice)_map.SelectedItem).Id == ServerMaps.Random;
+                if (!File.Exists(ModConfigFile.PathIn(folder)))
+                    _message.Text = "Налаштувань мода ще немає. Запусти сервер один раз, зачекай хвилину і натисни «Скасувати зміни».";
+                else if (!Value("Maps", "Map").Exists)
+                    _message.Text = "Вибір карт з'явиться з версією мода 3.0 після першого запуску сервера.";
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                _message.Text = "Не вдалося прочитати налаштування: " + e.Message;
+            }
+            ShowState();
+        }
+
+        private async Task Save()
+        {
+            string folder = _folder();
+            if (_pool.Enabled && _pool.CheckedItems.Count == 0)
+            {
+                _message.Text = "Познач хоча б одну карту для випадкового вибору.";
+                return;
+            }
+            List<Field> changed = _fields.Where(f => f.Control.Enabled && f.Read() != f.Shown).ToList();
+            Busy(true);
+            try
+            {
+                string names = string.Join(" ", changed.Where(f => f.Key == "ServerName" || f.Key == "ServerDescription").Select(f => f.Read()));
+                List<string> unknown = names.Length == 0 ? new List<string>() : await Task.Run(() => AllowedWords.Unknown(_downloader, names));
+
+                // Read the files again: the server or a person may have changed other lines meanwhile.
+                var mod = new ModConfigFile(folder);
+                var game = new GameSettingsFile(folder);
+                foreach (Field field in changed)
+                    (field.InMod ? (SettingsFile)mod : game).Set(field.Section, field.Key, field.Read());
+                bool cleaned = mod.RemoveOldMap();
+                if (cleaned || changed.Any(f => f.InMod))
+                    mod.Save();
+                if (changed.Any(f => !f.InMod))
+                    game.Save();
+
+                LoadFiles();
+                _message.Text = changed.Count == 0 && !cleaned ? "Змін немає."
+                    : GameServer.IsRunning(folder) ? "Збережено. Подіє після наступного матчу, бо цей уже підготовлено. Щоб подіяло зараз, натисни «Перезапустити»."
+                    : "Збережено.";
+                if (unknown.Count > 0)
+                    _message.Text += "\nЦих слів немає у списку TABG, тож сервер може не з'явитися в грі: " + string.Join(", ", unknown);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                _message.Text = "Не вдалося зберегти: " + e.Message;
+            }
+            finally
+            {
+                Busy(false);
+            }
+        }
+
+        // ---- the server itself
+
+        private void Busy(bool busy)
+        {
+            _busy = busy;
+            _save.Enabled = _reload.Enabled = !busy;
+            ShowState();
+        }
+
+        private void ShowState()
+        {
+            string folder = _folder();
+            bool running = folder != null && GameServer.IsRunning(folder);
+            _state.Text = folder == null ? "Папку сервера не вказано" : running ? "Сервер працює" : "Сервер зупинено";
+            _state.ForeColor = running ? Color.ForestGreen : SystemColors.ControlText;
+            _start.Enabled = !_busy && folder != null && !running;
+            _stop.Enabled = _restart.Enabled = !_busy && running;
+        }
+
+        private async Task Server(string text, bool stop, bool start)
+        {
+            if (stop && MessageBox.Show(this, "Усіх гравців буде відключено. Продовжити?", "Сервер", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                return;
+            string folder = _folder();
+            _message.Text = text;
+            Busy(true);
+            try
+            {
+                await Task.Run(() =>
+                {
+                    if (stop)
+                        GameServer.Stop(folder);
+                    if (start)
+                        GameServer.Start(folder);
+                });
+                _message.Text = start ? "Сервер завантажується, це може тривати близько хвилини." : "Сервер зупинено.";
+            }
+            catch (Exception e) when (e is UserException || e is System.ComponentModel.Win32Exception)
+            {
+                _message.Text = e.Message;
+            }
+            finally
+            {
+                Busy(false);
+            }
+        }
+    }
+}

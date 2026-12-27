@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -97,22 +96,8 @@ namespace HungerGames.Updater
 
         private void CheckNotRunning()
         {
-            string root = Path.GetFullPath(_folder).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
-            foreach (Process process in Process.GetProcessesByName(_process))
-                using (process)
-                {
-                    bool here = true;
-                    try
-                    {
-                        here = process.MainModule.FileName.StartsWith(root, StringComparison.OrdinalIgnoreCase);
-                    }
-                    catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is InvalidOperationException || e is NullReferenceException)
-                    {
-                        // Can't see where it runs from, so take it for ours.
-                    }
-                    if (here)
-                        throw new UserException(_busy);
-                }
+            if (Running.Any(_folder, _process, true))
+                throw new UserException(_busy);
         }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -13,6 +14,8 @@ namespace HungerGames.Updater
         public bool Installed;
         public bool UpToDate;
         public bool NewUpdater;
+        /// <summary>Set when a newer version than the published one was put there by hand, to try it.</summary>
+        public string NewerByHand;
     }
 
     /// <summary>All the work, without the window.</summary>
@@ -40,7 +43,12 @@ namespace HungerGames.Updater
         /// <summary>Downloaded and total bytes.</summary>
         public Action<long, long> Progress = (a, b) => { };
 
-        public bool CanPlay => _copy.Exists && File.Exists(Path.Combine(_copy.Folder, "BepInEx", "plugins", "HungerGames.Client.dll"));
+        public bool CanPlay => _copy.Exists && File.Exists(Path.Combine(_copy.Folder, Plugin("Client")));
+
+        private static string Plugin(string side) => Path.Combine("BepInEx", "plugins", "HungerGames." + side + ".dll");
+
+        /// <summary>1.0.0 and 1.0.0.0 are the same version, though not to .NET.</summary>
+        private static Version Three(Version v) => new Version(v.Major, v.Minor, Math.Max(0, v.Build));
 
         private Target Client => new Target(_copy.Folder, "TotallyAccurateBattlegrounds", "Закрий гру і спробуй ще раз.");
         private Target Server => new Target(_settings.ServerFolder, "TABG", "Зупини сервер і спробуй ще раз.");
@@ -58,13 +66,19 @@ namespace HungerGames.Updater
             // Reject bad paths now, before anything is installed.
             foreach (PackageFile file in package.client.Concat(package.server))
                 Files.Inside(_copy.Folder, file.path);
+            string newer = null;
+            foreach (string dll in new[] { Path.Combine(_copy.Folder, Plugin("Client")), Host && _settings.ServerFolder != null ? Path.Combine(_settings.ServerFolder, Plugin("Server")) : null })
+                if (dll != null && File.Exists(dll) && Version.TryParse(FileVersionInfo.GetVersionInfo(dll).FileVersion, out Version there)
+                    && Version.TryParse(package.version, out Version published) && Three(there) > Three(published))
+                    newer = Three(there).ToString();
             return new Status
             {
                 Package = package,
                 Installed = CanPlay,
+                NewerByHand = newer,
                 UpToDate = !CopyIsOld && Client.UpToDate(package.client)
                     && (!Host || (HostReady() && Server.UpToDate(package.server))),
-                NewUpdater = package.updater != null && Version.TryParse(package.updater.version, out Version newer) && newer > _version,
+                NewUpdater = package.updater != null && Version.TryParse(package.updater.version, out Version updater) && Three(updater) > Three(_version),
             };
         }
 

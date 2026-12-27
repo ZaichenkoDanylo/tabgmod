@@ -17,6 +17,9 @@ namespace HungerGames.Updater
         private readonly Installer _installer;
         private Status _status;
         private bool _updaterFailed;
+        private readonly TabControl _tabs = new TabControl { Dock = DockStyle.Fill };
+        private readonly TabPage _serverTab = new TabPage("Сервер") { UseVisualStyleBackColor = true };
+        private readonly ServerPage _server;
 
         private readonly Label _state = new Label { AutoSize = false, Font = new Font("Segoe UI Semibold", 13f), TextAlign = ContentAlignment.MiddleLeft, Dock = DockStyle.Fill };
         private readonly Label _notes = new Label { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(3, 0, 3, 8) };
@@ -46,7 +49,7 @@ namespace HungerGames.Updater
             Text = "Hunger Games для TABG";
             Font = new Font("Segoe UI", 9.5f);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(620, 460);
+            ClientSize = new Size(660, 600);
             MinimumSize = new Size(560, 420);
             StartPosition = FormStartPosition.CenterScreen;
 
@@ -75,7 +78,12 @@ namespace HungerGames.Updater
             page.Controls.Add(server);
             page.Controls.Add(_progress);
             page.Controls.Add(_log);
-            Controls.Add(page);
+            var game = new TabPage("Гра") { UseVisualStyleBackColor = true };
+            game.Controls.Add(page);
+            _tabs.TabPages.Add(game);
+            _server = new ServerPage(() => _settings.ServerFolder, _downloader);
+            _serverTab.Controls.Add(_server);
+            Controls.Add(_tabs);
 
             _host.Checked = _settings.Host == true;
             _serverFolder.Text = _settings.ServerFolder ?? "";
@@ -95,7 +103,16 @@ namespace HungerGames.Updater
             Shown += async (s, e) => await Check();
         }
 
-        private void ShowServerRow() => _serverFolder.Visible = _browse.Visible = _host.Checked;
+        private void ShowServerRow()
+        {
+            _serverFolder.Visible = _browse.Visible = _host.Checked;
+            if (_host.Checked && !_tabs.TabPages.Contains(_serverTab))
+                _tabs.TabPages.Add(_serverTab);
+            else if (!_host.Checked)
+                _tabs.TabPages.Remove(_serverTab);
+            if (_host.Checked)
+                _server.LoadFiles();
+        }
 
         private void Ui(Action action)
         {
@@ -158,8 +175,14 @@ namespace HungerGames.Updater
                 : _status.Installed ? "Є оновлення: " + version : "Мод ще не встановлено";
             _notes.Text = _status.Package.notes ?? "";
             _update.Text = _status.Installed ? "Оновити" : "Встановити";
+            if (_status.NewerByHand != null)
+            {
+                _state.Text = "У тебе новіша, тестова версія " + _status.NewerByHand;
+                _notes.Text = "На GitHub зараз " + version + ". Кнопка нижче поверне її замість тестової.";
+                _update.Text = "Повернути " + version;
+            }
             Busy(false);
-            (_status.UpToDate ? _play : _update).Focus();
+            (_status.UpToDate || _status.NewerByHand != null ? _play : _update).Focus();
         }
 
         private async Task<bool> UpdateSelf()
@@ -181,7 +204,11 @@ namespace HungerGames.Updater
             Package package = _status.Package;
             _progress.Value = 0;
             if (await Work("Встановлюю версію " + package.version + "…", () => _installer.Update(package)))
+            {
+                if (_host.Checked)
+                    _server.LoadFiles();
                 await Check();
+            }
         }
 
         private async Task Play()
@@ -210,6 +237,7 @@ namespace HungerGames.Updater
                 _settings.ServerFolder = _serverFolder.Text = dialog.SelectedPath;
                 _settings.Save();
             }
+            _server.LoadFiles();
             await Check();
         }
     }

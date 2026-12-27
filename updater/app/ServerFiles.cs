@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+namespace HungerGames.Updater
+{
+    /// <summary>A settings file that is changed line by line, so that comments and unknown lines stay as they are.</summary>
+    public abstract class SettingsFile
+    {
+        private readonly string _path, _newLine;
+        protected readonly List<string> Lines;
+
+        protected SettingsFile(string path)
+        {
+            _path = path;
+            string text = File.Exists(path) ? File.ReadAllText(path) : "";
+            _newLine = text.Contains("\r\n") || text.Length == 0 ? "\r\n" : "\n";
+            Lines = text.Replace("\r\n", "\n").Split('\n').ToList();
+        }
+
+        /// <summary>The place of every line that sets this key; the last one counts, as in the game and in BepInEx.</summary>
+        protected abstract List<int> Find(string section, string key);
+
+        public string Get(string section, string key)
+        {
+            List<int> found = Find(section, key);
+            if (found.Count == 0)
+                return null;
+            string line = Lines[found.Last()];
+            return line.Substring(line.IndexOf('=') + 1).Trim();
+        }
+
+        /// <summary>False when the file doesn't have this key.</summary>
+        public virtual bool Set(string section, string key, string value)
+        {
+            List<int> found = Find(section, key);
+            foreach (int i in found)
+                Lines[i] = Lines[i].Substring(0, Lines[i].IndexOf('=') + 1) + Gap + OneLine(value);
+            return found.Count > 0;
+        }
+
+        protected abstract string Gap { get; }
+
+        protected static string OneLine(string value) => value.Replace("\r", " ").Replace("\n", " ").Trim();
+
+        /// <summary>Keeps the file as it was before in (name).bak.</summary>
+        public void Save()
+        {
+            byte[] data = new UTF8Encoding(false).GetBytes(string.Join(_newLine, Lines));
+            if (File.Exists(_path))
+                File.Copy(_path, _path + ".bak", true);
+            Files.WriteAtomic(_path, data);
+        }
+    }
+
+    /// <summary>game_settings.txt, the server's own file: Key=value, no sections, comments with //.</summary>
+    public sealed class GameSettingsFile : SettingsFile
+    {
+        public GameSettingsFile(string server) : base(Path.Combine(server, "game_settings.txt")) { }
+
+        protected override string Gap => "";
+
+        // The server takes the text before "=" as it is, so "Key =" doesn't count for it either.
+        protected override List<int> Find(string section, string key) =>
+            Enumerable.Range(0, Lines.Count).Where(i => Lines[i].StartsWith(key + "=", StringComparison.Ordinal)).ToList();
+
+        public override bool Set(string section, string key, string value)
+        {
+            if (!base.Set(section, key, value))
+            {
+                // Before the empty text that stands for the file's last line end.
+                int end = Lines.Count > 0 && Lines[Lines.Count - 1].Length == 0 ? Lines.Count - 1 : Lines.Count;
+                Lines.Insert(end, key + "=" + OneLine(value));
+            }
+            return true;
+        }
+    }
+
+    /// <summary>The mod's own file, which BepInEx writes: [Section], Key = value, comments with #.</summary>
+    public sealed class ModConfigFile : SettingsFile
+    {
+        public ModConfigFile(string server) : base(PathIn(server)) { }
+
+        public static string PathIn(string server) => Path.Combine(server, "BepInEx", "config", "hungergames.server.cfg");
+
+        protected override string Gap => " ";
+
+        protected override List<int> Find(string section, string key)
+        {
+            var found = new List<int>();
+            string current = "";
+            for (int i = 0; i < Lines.Count; i++)
+            {
+                string line = Lines[i].Trim();
+                if (line.StartsWith("#"))
+                    continue;
+                if (line.StartsWith("[") && line.EndsWith("]"))
+                    current = line.Substring(1, line.Length - 2);
+                else if (current == section && line.Contains("=") && line.Substring(0, line.IndexOf('=')).Trim() == key)
+                    found.Add(i);
+            }
+            return found;
+        }
+
+        /// <summary>Version 2.0 had its map choice in [General]. Later versions don't read it, so it only confuses.</summary>
+        public bool RemoveOldMap()
+        {
+            List<int> old = Find("General", "Map");
+            if (old.Count == 0 || Find("Maps", "Map").Count == 0)
+                return false;
+            foreach (int i in Enumerable.Reverse(old))
+            {
+                int first = i;
+                while (first > 0 && Lines[first - 1].TrimStart().StartsWith("#"))
+                    first--;
+                int count = i - first + 1;
+                if (i + 1 < Lines.Count && Lines[i + 1].Trim().Length == 0)
+                    count++;
+                Lines.RemoveRange(first, count);
+            }
+            return true;
+        }
+    }
+
+    public static class ServerMaps
+    {
+        public const string Random = "Random", Island = "Island";
+
+        /// <summary>Every map file on the server and the mod's own island.</summary>
+        public static List<string> In(string server)
+        {
+            string folder = Path.Combine(server, "BepInEx", "plugins", "HungerGames.Maps");
+            List<string> maps = Directory.Exists(folder)
+                ? Directory.GetFiles(folder, "*.hgmap").Select(Path.GetFileNameWithoutExtension).OrderBy(m => m, StringComparer.OrdinalIgnoreCase).ToList()
+                : new List<string>();
+            maps.Add(Island);
+            return maps;
+        }
+    }
+
+    /// <summary>TABG only lets listed words into a server's name and description.</summary>
+    public static class AllowedWords
+    {
+        private const string Url = "https://raw.githubusercontent.com/landfallgames/tabg-word-list/master/all_words.txt";
+
+        public static List<string> NotIn(string list, string text)
+        {
+            var allowed = new HashSet<string>(list.Split('\n').Select(w => w.Trim()), StringComparer.OrdinalIgnoreCase);
+            // "/n" is a line break in the description.
+            return text.Replace("/n", " ").Split(' ', '.', ',', '!', '?', ':', ';', '-').Where(w => w.Length > 0 && !allowed.Contains(w)).Distinct().ToList();
+        }
+
+        /// <summary>Empty when all is well or the list can't be had.</summary>
+        public static List<string> Unknown(Downloader downloader, string text)
+        {
+            try
+            {
+                byte[] list = downloader.Get(Url);
+                return list == null ? new List<string>() : NotIn(Encoding.UTF8.GetString(list), text);
+            }
+            catch (UserException)
+            {
+                return new List<string>();
+            }
+        }
+    }
+}

@@ -213,6 +213,31 @@ internal static class Tests
         Is("a newer program is seen and fetched", st.NewUpdater && System.Text.Encoding.ASCII.GetString(i.NewUpdater(st.Package)) == "program 2");
         i.Update(st.Package);
         Is("the fixed release installs after the damaged one", Text(copy + plugins + "HungerGames.Client.dll") == "client 2" && Text(copy + maps + "C.hgmap") == "map C");
+
+        // 8. The server's settings.
+        string cfg = P(server + "BepInEx/config/hungergames.server.cfg"), txt = P(server + "game_settings.txt");
+        File.WriteAllText(cfg, "## Settings file\r\n\r\n[General]\r\n\r\n## Mixed or Medieval.\r\n# Default value: Mixed\r\nWeapons = Mixed\r\n\r\n## Old choice\r\nMap = SurvivalGames4\r\n\r\nKickWithoutMod = true\r\n\r\n[Maps]\r\n\r\n## Map = Random is the default\r\nMap = Random\r\n\r\nRandomFrom = \r\n");
+        var mod = new ModConfigFile(P(server));
+        Is("mod settings: read by section", mod.Get("Maps", "Map") == "Random" && mod.Get("General", "Map") == "SurvivalGames4" && mod.Get("Maps", "RandomFrom") == "" && mod.Get("Maps", "Weapons") == null);
+        mod.Set("Maps", "Map", "CatchingFire");
+        mod.Set("Maps", "RandomFrom", "A, B");
+        Is("mod settings: the old Map is found", mod.RemoveOldMap());
+        mod.Save();
+        Is("mod settings: only that changed", File.ReadAllText(cfg) == "## Settings file\r\n\r\n[General]\r\n\r\n## Mixed or Medieval.\r\n# Default value: Mixed\r\nWeapons = Mixed\r\n\r\nKickWithoutMod = true\r\n\r\n[Maps]\r\n\r\n## Map = Random is the default\r\nMap = CatchingFire\r\n\r\nRandomFrom = A, B\r\n");
+        Is("mod settings: the file from before is kept", File.ReadAllText(cfg + ".bak").Contains("Old choice") && !new ModConfigFile(P(server)).RemoveOldMap());
+        File.WriteAllText(cfg, "[General]\nMap = Island\n");
+        Is("mod settings: version 2.0 keeps its Map", !new ModConfigFile(P(server)).RemoveOldMap());
+
+        File.WriteAllText(txt, "// Name=x\n//Password\nPassword=\nServerName=Default Server Name\nMaxPlayers=70\nAutoTeam=false \nAntiCheat=false");
+        var set = new GameSettingsFile(P(server));
+        set.Set(null, "Password", "a=b c");
+        set.Set(null, "MaxPlayers", "8");
+        set.Set(null, "ServerDescription", "fun");
+        set.Save();
+        Is("server settings: changed in place, a new key at the end", File.ReadAllText(txt) == "// Name=x\n//Password\nPassword=a=b c\nServerName=Default Server Name\nMaxPlayers=8\nAutoTeam=false \nAntiCheat=false\nServerDescription=fun" && new GameSettingsFile(P(server)).Get(null, "Password") == "a=b c");
+        Is("maps are listed from the folder", string.Join(",", ServerMaps.In(P(server))) == "B,Island");
+        Is("words that TABG doesn't allow", string.Join(",", AllowedWords.NotIn("fun\r\nserver\n", "Fun server/nDanylo")) == "Danylo");
+        Is("no server runs from here", !GameServer.IsRunning(P(server)));
         listener.Stop();
         Is("no connection gives a readable message", Fails(() => i.Check())?.Contains("Перевір інтернет") == true);
         Environment.Exit(Environment.ExitCode);
