@@ -1,38 +1,38 @@
 {
  "format": 1,
  "package": {
-  "version": "3.5.2",
-  "notes": "Виправлено скрині, які не відкривалися. У справжній грі ще не перевірено. Оновитися мають усі гравці й сервер.",
+  "version": "3.6.0",
+  "notes": "Режими гри на вибір, скрині в центрі, які оновлюються кожні 2 хвилини, окремі звуки в нової зброї, менше написів на екрані. У справжній грі ще не перевірено. Оновитися мають усі гравці й сервер.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "43b113376b580092b89b9c7108de126038e25d5ef95572f9d7e30d48569ca74f",
-    "size": 81920
+    "sha256": "4b9b168d7044fabdaccc9f13ee18d87f671d8d45f0c82b5ef2e8b6759c43333c",
+    "size": 84480
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
-    "sha256": "f43ff71f34707da37ddadd27d8104e00844270146a48bdb982ccc3bca667735a",
-    "size": 2255194
+    "sha256": "bed67e471d65e3f31e4c17a18aa1ade2f55360e245a15016f8c3bedff561af25",
+    "size": 2255508
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/EauDeSource.hgmap",
-    "sha256": "3e05f7063e1a5e77cea842011236083f5c099cac8e4f65caa696d64c21cc1e09",
-    "size": 2116917
+    "sha256": "ad908dec6428d891d5222e8a830ef0826a549bb81846d4dfb5d7c616ad250c39",
+    "size": 2117206
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/Libertas.hgmap",
-    "sha256": "a3fd8fe953ab6fce1b4bc693483361695e62e157d2e0701ce5c0616dfa43fa70",
-    "size": 2673896
+    "sha256": "2537b8c506bcc70c18839e0b643d9d0ae3a01e5d17e7f9d6078430fb53fd1fa7",
+    "size": 2674148
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/SurvivalGames4.hgmap",
-    "sha256": "7ffde7d83bea05e854c7d144ced5725d2ca4935716f79cc00d16f182bccce12d",
-    "size": 2866974
+    "sha256": "0400ac5ae6f14c3a4fe467175343e10841ae88b9a9cce50b30efb81394919527",
+    "size": 2867269
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/WinterWonderland.hgmap",
-    "sha256": "d2cdb474c3daccf4c3b27d1a6ecd140e403aa7449d91fee2a164f7eed93dd57c",
-    "size": 2808742
+    "sha256": "333ef0225b5a8a70cc369d93af86c9a3fa45914d68d8773848578bc39802bcf5",
+    "size": 2808941
    },
    {
     "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
@@ -41,50 +41,50 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "3c95ed40f491934c2c4bb05c967538a5d02fe26c4ac3d5a176c96a49223791e9",
-    "size": 93184
+    "sha256": "c91ad9c9d02b2038e4599b919ca14c7239072272c5ae86e2e437889f223ec157",
+    "size": 100352
    }
   ],
   "server": [
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
-    "sha256": "f43ff71f34707da37ddadd27d8104e00844270146a48bdb982ccc3bca667735a",
-    "size": 2255194
+    "sha256": "bed67e471d65e3f31e4c17a18aa1ade2f55360e245a15016f8c3bedff561af25",
+    "size": 2255508
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/EauDeSource.hgmap",
-    "sha256": "3e05f7063e1a5e77cea842011236083f5c099cac8e4f65caa696d64c21cc1e09",
-    "size": 2116917
+    "sha256": "ad908dec6428d891d5222e8a830ef0826a549bb81846d4dfb5d7c616ad250c39",
+    "size": 2117206
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/Libertas.hgmap",
-    "sha256": "a3fd8fe953ab6fce1b4bc693483361695e62e157d2e0701ce5c0616dfa43fa70",
-    "size": 2673896
+    "sha256": "2537b8c506bcc70c18839e0b643d9d0ae3a01e5d17e7f9d6078430fb53fd1fa7",
+    "size": 2674148
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/SurvivalGames4.hgmap",
-    "sha256": "7ffde7d83bea05e854c7d144ced5725d2ca4935716f79cc00d16f182bccce12d",
-    "size": 2866974
+    "sha256": "0400ac5ae6f14c3a4fe467175343e10841ae88b9a9cce50b30efb81394919527",
+    "size": 2867269
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/WinterWonderland.hgmap",
-    "sha256": "d2cdb474c3daccf4c3b27d1a6ecd140e403aa7449d91fee2a164f7eed93dd57c",
-    "size": 2808742
+    "sha256": "333ef0225b5a8a70cc369d93af86c9a3fa45914d68d8773848578bc39802bcf5",
+    "size": 2808941
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "990f5e14a01ade22ae12a1d98cb5db5bea0d6132d88bf54495c4ccb94c2f92f2",
-    "size": 78848
+    "sha256": "3824d375092fcc4dab26eca4dea43621d6086ad867da29432e8fb779d8e7592f",
+    "size": 86016
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "3c95ed40f491934c2c4bb05c967538a5d02fe26c4ac3d5a176c96a49223791e9",
-    "size": 93184
+    "sha256": "c91ad9c9d02b2038e4599b919ca14c7239072272c5ae86e2e437889f223ec157",
+    "size": 100352
    }
   ],
   "updater": {
-   "version": "1.2.1",
-   "sha256": "80e349ecf712c5b1a4ce7899aec28665cf26b24adad11605c2a04509768ada19"
+   "version": "1.3.0",
+   "sha256": "fd95610a8a0c2021531d6137ee1f94de421b08543efd62c1e943670b85e32f60"
   }
  }
 }

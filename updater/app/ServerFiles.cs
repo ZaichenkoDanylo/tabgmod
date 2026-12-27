@@ -107,11 +107,25 @@ namespace HungerGames.Updater
             return found;
         }
 
-        /// <summary>Version 2.0 had its map choice in [General]. Later versions don't read it, so it only confuses.</summary>
-        public bool RemoveOldMap()
+        /// <summary>Settings of earlier versions that the installed one doesn't read, so they only confuse. The key after each shows that it is replaced.</summary>
+        private static readonly string[][] Leftovers =
         {
-            List<int> old = Find("General", "Map");
-            if (old.Count == 0 || Find("Maps", "Map").Count == 0)
+            new[] { "General", "Map", "Maps", "Map" },
+            new[] { "Loot", "CentreItems", "Loot", "CentreRefillSeconds" },
+        };
+
+        public bool RemoveLeftovers()
+        {
+            bool any = false;
+            foreach (string[] left in Leftovers)
+                any |= Find(left[2], left[3]).Count > 0 && Remove(left[0], left[1]);
+            return any;
+        }
+
+        private bool Remove(string section, string key)
+        {
+            List<int> old = Find(section, key);
+            if (old.Count == 0)
                 return false;
             foreach (int i in Enumerable.Reverse(old))
             {
@@ -129,7 +143,7 @@ namespace HungerGames.Updater
 
     public static class ServerMaps
     {
-        public const string Random = "Random", Island = "Island";
+        public const string Island = "Island";
 
         /// <summary>Every map file on the server and the mod's own island.</summary>
         public static List<string> In(string server)
@@ -162,6 +176,20 @@ namespace HungerGames.Updater
             {
                 return null;
             }
+        }
+    }
+
+    /// <summary>The game modes that the installed mod knows. Its server part writes them to a file when it starts.</summary>
+    public static class ServerModes
+    {
+        /// <summary>Id and name to show, in the mod's order.</summary>
+        public static List<KeyValuePair<string, string>> In(string server)
+        {
+            string path = Path.Combine(server, "BepInEx", "config", "hungergames.modes.txt");
+            if (!File.Exists(path))
+                return new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("HungerGames", "Голодні ігри") };
+            return File.ReadAllLines(path).Select(l => l.Split(new[] { '=' }, 2)).Where(p => p.Length == 2 && p[0].Trim().Length > 0)
+                .Select(p => new KeyValuePair<string, string>(p[0].Trim(), p[1].Trim())).ToList();
         }
     }
 

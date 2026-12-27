@@ -36,6 +36,61 @@ namespace HungerGames.Updater
             public override string ToString() => Name;
         }
 
+        /// <summary>A choice of one thing or a random one, and the list that the random one comes from.</summary>
+        private sealed class Shuffle
+        {
+            private const string Random = "Random";
+            public string Section, Key;
+            public readonly ComboBox One = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
+            public readonly CheckedListBox Pool = new CheckedListBox { CheckOnClick = true, Width = 260, Height = 112, IntegralHeight = false };
+            private Field _pool;
+
+            public string Id => ((Choice)One.SelectedItem)?.Id ?? Random;
+
+            public Field[] Fields()
+            {
+                One.SelectedIndexChanged += (s, e) => EnablePool();
+                _pool = new Field { Section = Section, Key = "RandomFrom", Control = Pool, Read = ReadPool, Show = ShowPool };
+                return new[] { new Field { Section = Section, Key = Key, Control = One, Read = () => Id, Show = ShowOne }, _pool };
+            }
+
+            public void Fill(string random, IEnumerable<Choice> choices)
+            {
+                One.Items.Clear();
+                Pool.Items.Clear();
+                One.Items.Add(new Choice { Id = Random, Name = random });
+                foreach (Choice choice in choices)
+                {
+                    One.Items.Add(choice);
+                    Pool.Items.Add(choice);
+                }
+            }
+
+            public void EnablePool() => Pool.Enabled = _pool.Exists && Id == Random;
+
+            public bool NothingTicked => Pool.Enabled && Pool.CheckedItems.Count == 0;
+
+            private void ShowOne(string text)
+            {
+                string wanted = text.Replace(" ", "");
+                One.SelectedItem = One.Items.Cast<Choice>().FirstOrDefault(c => c.Id.Equals(wanted, StringComparison.OrdinalIgnoreCase)) ?? One.Items[0];
+            }
+
+            private void ShowPool(string text)
+            {
+                var wanted = new HashSet<string>(text.Split(',').Select(m => m.Replace(" ", "")).Where(m => m.Length > 0), StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < Pool.Items.Count; i++)
+                    Pool.SetItemChecked(i, wanted.Count == 0 || wanted.Contains(((Choice)Pool.Items[i]).Id));
+            }
+
+            /// <summary>All ticked is an empty list, which means everything, also what comes later.</summary>
+            private string ReadPool()
+            {
+                List<string> ticked = Pool.CheckedItems.Cast<Choice>().Select(c => c.Id).ToList();
+                return ticked.Count == Pool.Items.Count ? "" : string.Join(", ", ticked);
+            }
+        }
+
         private readonly Func<string> _folder;
         private readonly Downloader _downloader;
         private readonly List<Field> _fields = new List<Field>();
@@ -45,8 +100,9 @@ namespace HungerGames.Updater
         private readonly Button _start = Button("Запустити"), _stop = Button("Зупинити"), _restart = Button("Перезапустити");
         private readonly Button _save = Button("Зберегти"), _reload = Button("Скасувати зміни"), _files = Button("Відкрити папку сервера"), _report = Button("Зібрати журнали");
         private readonly Label _message = new Label { AutoSize = true, MaximumSize = new Size(600, 0), Margin = new Padding(3, 6, 3, 6) };
-        private readonly ComboBox _map = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
-        private readonly CheckedListBox _pool = new CheckedListBox { CheckOnClick = true, Width = 260, Height = 112, IntegralHeight = false };
+        private readonly Choice _classic = new Choice { Id = "Classic", Name = "Без нової зброї" };
+        private readonly Shuffle _modes = new Shuffle { Section = "Modes", Key = "Mode" };
+        private readonly Shuffle _maps = new Shuffle { Section = "Maps", Key = "Map" };
         private readonly TableLayoutPanel _table = new TableLayoutPanel { AutoSize = true, ColumnCount = 2 };
         private readonly Timer _timer = new Timer { Interval = 2000 };
         private bool _busy;
@@ -59,15 +115,19 @@ namespace HungerGames.Updater
             _downloader = downloader;
             Dock = DockStyle.Fill;
 
+            Heading("Режим");
+            Row("Наступний режим", _modes.One, "Якщо вибрана карта не підходить до режиму, сервер візьме іншу.");
+            Row("Випадковий обирається з", _modes.Pool, null);
+            _modes.Pool.Height = 58;
+            _fields.AddRange(_modes.Fields());
+
             Heading("Карта");
-            Row("Наступна карта", _map, null);
-            Row("Випадкова обирається з", _pool, "Якщо позначено все, нові карти теж потраплятимуть у вибір.");
-            _fields.Add(new Field { Section = "Maps", Key = "Map", Control = _map, Read = () => ((Choice)_map.SelectedItem)?.Id ?? ServerMaps.Random, Show = ShowMap });
-            _fields.Add(new Field { Section = "Maps", Key = "RandomFrom", Control = _pool, Read = ReadPool, Show = ShowPool });
-            _map.SelectedIndexChanged += (s, e) => _pool.Enabled = Value("Maps", "RandomFrom")?.Exists == true && ((Choice)_map.SelectedItem)?.Id == ServerMaps.Random;
+            Row("Наступна карта", _maps.One, null);
+            Row("Випадкова обирається з", _maps.Pool, "Якщо позначено все, нові карти теж потраплятимуть у вибір.");
+            _fields.AddRange(_maps.Fields());
 
             Heading("Матч");
-            Pick("General", "Weapons", "Зброя", null, "Mixed", "Уся", "Medieval", "Ближній бій, луки й арбалети");
+            Pick("General", "Weapons", "Зброя", null, "Mixed", "Уся, разом із новою", "Medieval", "Ближній бій, луки й арбалети");
             Number("Arena", "ZoneStartRadius", "Радіус зони на початку, м", 0, 1000, "0: уся карта. Для 2–4 гравців спробуй 130.");
             Number("Timing", "FreezeSeconds", "Очікування на п'єдесталах, с", 0, 600, null);
             Number("Timing", "GraceSeconds", "До першого звуження зони, с", 0, 3600, null);
@@ -79,8 +139,8 @@ namespace HungerGames.Updater
             Check("General", "KickWithoutMod", "Відключати гравців без мода");
 
             Heading("Лут");
-            Number("Loot", "CentreItems", "Речей у центрі на старті", 0, 28, null);
             Number("Loot", "ItemsPerChest", "Речей у кожній скрині", 1, 8, null);
+            Number("Loot", "CentreRefillSeconds", "Скрині в центрі оновлюються кожні, с", 0, 3600, "0: ніколи.");
 
             Heading("Нова зброя");
             int first = _fields.Count;
@@ -227,26 +287,6 @@ namespace HungerGames.Updater
         private static string Pretty(string map) =>
             map == ServerMaps.Island ? "Кругла арена" : Regex.Replace(map, "(?<=[a-z])(?=[A-Z0-9])", " ");
 
-        private void ShowMap(string text)
-        {
-            string wanted = text.Replace(" ", "");
-            _map.SelectedItem = _map.Items.Cast<Choice>().FirstOrDefault(c => c.Id.Equals(wanted, StringComparison.OrdinalIgnoreCase)) ?? _map.Items[0];
-        }
-
-        private void ShowPool(string text)
-        {
-            var wanted = new HashSet<string>(text.Split(',').Select(m => m.Replace(" ", "")).Where(m => m.Length > 0), StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < _pool.Items.Count; i++)
-                _pool.SetItemChecked(i, wanted.Count == 0 || wanted.Contains(((Choice)_pool.Items[i]).Id));
-        }
-
-        /// <summary>All or none ticked is an empty list, which means all maps, also those that come later.</summary>
-        private string ReadPool()
-        {
-            List<string> ticked = _pool.CheckedItems.Cast<Choice>().Select(c => c.Id).ToList();
-            return ticked.Count == _pool.Items.Count ? "" : string.Join(", ", ticked);
-        }
-
         // ---- loading and saving
 
         public void LoadFiles()
@@ -258,18 +298,18 @@ namespace HungerGames.Updater
                 return;
             try
             {
-                _map.Items.Clear();
-                _pool.Items.Clear();
-                _map.Items.Add(new Choice { Id = ServerMaps.Random, Name = "Випадкова" });
-                foreach (string map in ServerMaps.In(folder))
-                {
-                    var choice = new Choice { Id = map, Name = Pretty(map) };
-                    _map.Items.Add(choice);
-                    _pool.Items.Add(choice);
-                }
+                _maps.Fill("Випадкова", ServerMaps.In(folder).Select(m => new Choice { Id = m, Name = Pretty(m) }));
+                _modes.Fill("Випадковий", ServerModes.In(folder).Select(m => new Choice { Id = m.Key, Name = m.Value }));
                 var mod = new ModConfigFile(folder);
                 var weapons = new ModConfigFile(folder, ModConfigFile.Weapons);
                 var game = new GameSettingsFile(folder);
+                // Mods before 3.6 don't know this value.
+                var weaponChoices = (ComboBox)Value("General", "Weapons").Control;
+                Choice classic = weaponChoices.Items.Cast<Choice>().FirstOrDefault(c => c.Id == _classic.Id);
+                if (mod.Get("Modes", "Mode") == null && classic != null)
+                    weaponChoices.Items.Remove(classic);
+                else if (mod.Get("Modes", "Mode") != null && classic == null)
+                    weaponChoices.Items.Insert(1, _classic);
                 foreach (Field field in _fields)
                 {
                     string text = (field.Weapons ? weapons : field.InMod ? (SettingsFile)mod : game).Get(field.Section, field.Key);
@@ -279,11 +319,14 @@ namespace HungerGames.Updater
                     field.Exists = text != null;
                     field.Shown = field.Read();
                 }
-                _pool.Enabled = Value("Maps", "RandomFrom").Exists && ((Choice)_map.SelectedItem).Id == ServerMaps.Random;
+                _maps.EnablePool();
+                _modes.EnablePool();
                 if (!File.Exists(ModConfigFile.PathIn(folder)))
                     _message.Text = "Налаштувань мода ще немає. Запусти сервер один раз, зачекай хвилину і натисни «Скасувати зміни».";
                 else if (!Value("Maps", "Map").Exists)
                     _message.Text = "Вибір карт з'явиться з версією мода 3.0 після першого запуску сервера.";
+                else if (!Value("Modes", "Mode").Exists)
+                    _message.Text = "Вибір режиму та «Без нової зброї» з'являться після першого запуску сервера з версією мода 3.6. Тоді натисни «Скасувати зміни».";
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
@@ -298,9 +341,9 @@ namespace HungerGames.Updater
         private async Task<bool> Save(bool askToRestart)
         {
             string folder = _folder();
-            if (_pool.Enabled && _pool.CheckedItems.Count == 0)
+            if (_maps.NothingTicked || _modes.NothingTicked)
             {
-                _message.Text = "Познач хоча б одну карту для випадкового вибору.";
+                _message.Text = _maps.NothingTicked ? "Познач хоча б одну карту для випадкового вибору." : "Познач хоча б один режим для випадкового вибору.";
                 return false;
             }
             List<Field> changed = Changed;
@@ -318,7 +361,7 @@ namespace HungerGames.Updater
                 var game = new GameSettingsFile(folder);
                 foreach (Field field in changed)
                     (field.Weapons ? weapons : field.InMod ? (SettingsFile)mod : game).Set(field.Section, field.Key, field.Read());
-                bool cleaned = mod.RemoveOldMap();
+                bool cleaned = mod.RemoveLeftovers();
                 if (changed.Any(f => f.Weapons))
                     weapons.Save();
                 if (cleaned || changed.Any(f => f.InMod && !f.Weapons))
@@ -361,7 +404,7 @@ namespace HungerGames.Updater
             string zip = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "HungerGames-logs.zip");
             string folder = _folder();
             string about = "Program " + typeof(ServerPage).Assembly.GetName().Version + ", " + Environment.OSVersion + ", " + DateTime.Now
-                + "\r\nServer folder: " + folder + "\r\nMap in the window: " + ((Choice)_map.SelectedItem)?.Id + ", not saved yet: " + string.Join(", ", Changed.Select(f => f.Key))
+                + "\r\nServer folder: " + folder + "\r\nMap in the window: " + _maps.Id + ", mode: " + _modes.Id + ", not saved yet: " + string.Join(", ", Changed.Select(f => f.Key))
                 + "\r\nMap that is ready: " + (folder == null ? null : ServerMaps.Ready(folder)) + "\r\nRunning servers:\r\n" + Report.Servers();
             _report.Enabled = false;
             try

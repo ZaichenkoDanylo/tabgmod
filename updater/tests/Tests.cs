@@ -222,13 +222,18 @@ internal static class Tests
         Is("mod settings: read by section", mod.Get("Maps", "Map") == "Random" && mod.Get("General", "Map") == "SurvivalGames4" && mod.Get("Maps", "RandomFrom") == "" && mod.Get("Maps", "Weapons") == null);
         mod.Set("Maps", "Map", "CatchingFire");
         mod.Set("Maps", "RandomFrom", "A, B");
-        Is("mod settings: the old Map is found", mod.RemoveOldMap());
+        Is("mod settings: the old Map is found", mod.RemoveLeftovers());
         mod.Save();
         Is("mod settings: only that changed", File.ReadAllText(cfg) == "## Settings file\r\n\r\n[General]\r\n\r\n## Mixed or Medieval.\r\n# Default value: Mixed\r\nWeapons = Mixed\r\n\r\nKickWithoutMod = true\r\n\r\n[Maps]\r\n\r\n## Map = Random is the default\r\nMap = CatchingFire\r\n\r\nRandomFrom = A, B\r\n");
-        Is("mod settings: the file from before is kept", File.ReadAllText(cfg + ".bak").Contains("Old choice") && !new ModConfigFile(P(server)).RemoveOldMap());
+        Is("mod settings: the file from before is kept", File.ReadAllText(cfg + ".bak").Contains("Old choice") && !new ModConfigFile(P(server)).RemoveLeftovers());
         File.WriteAllText(cfg, "[General]\nMap = Island\n");
-        Is("mod settings: version 2.0 keeps its Map", !new ModConfigFile(P(server)).RemoveOldMap());
+        Is("mod settings: version 2.0 keeps its Map", !new ModConfigFile(P(server)).RemoveLeftovers());
 
+        File.WriteAllText(cfg, "[Loot]\n\n# old\nCentreItems = 12\n\n# new\nCentreRefillSeconds = 120\n");
+        mod = new ModConfigFile(P(server));
+        Is("mod settings: other leftovers go too", mod.RemoveLeftovers() && mod.Get("Loot", "CentreItems") == null && mod.Get("Loot", "CentreRefillSeconds") == "120");
+        File.WriteAllText(P(server + "BepInEx/config/hungergames.modes.txt"), "HungerGames = Hunger Games\r\nScattered = Вільний бій\r\n\r\n");
+        Is("modes are read from the mod's list", string.Join(",", ServerModes.In(P(server)).Select(m => m.Key + "/" + m.Value)) == "HungerGames/Hunger Games,Scattered/Вільний бій");
         File.WriteAllText(txt, "// Name=x\n//Password\nPassword=\nServerName=Default Server Name\nMaxPlayers=70\nAutoTeam=false \nAntiCheat=false");
         var set = new GameSettingsFile(P(server));
         set.Set(null, "Password", "a=b c");
