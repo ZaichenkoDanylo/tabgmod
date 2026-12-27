@@ -165,8 +165,9 @@ namespace HungerGames.Updater
             Heading("Режим «Стандарт+»");
             first = _fields.Count;
             Number("Tablet", "OnePer", "Один планшет на стільки речей", 0, 100000, "Менше число: планшетів більше. 0: планшетів немає.");
+            Number("Tablet", "CursedOnePer", "Один проклятий планшет на стільки речей", 0, 100000, "Менше число: планшетів більше. 0: планшетів немає.");
             Number("Tablet", "RevealSeconds", "Засвіченого гравця видно, с", 5, 120, null);
-            Check("Test", "GiveTablets", "Тест: чотири планшети кожному, вибрати можна й себе");
+            Check("Test", "GiveTablets", "Тест: по чотири планшети кожного виду, вибрати можна й себе");
             Number("Lucky", "Blocks", "Лакі-блоків на карті", 0, 400, null);
             Number("Lucky", "Machines", "Ігрових автоматів на карті", 0, 100, null);
             Check("Test", "LuckyAtLanding", "Тест: шість лакі-блоків і автомат там, де приземлишся");
