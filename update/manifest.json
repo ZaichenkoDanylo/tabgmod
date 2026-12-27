@@ -1,13 +1,13 @@
 {
  "format": 1,
  "package": {
-  "version": "3.5.1",
-  "notes": "Скрині відкриваються, у центрі менше луту, у будівлях більше, зі старту не вилізти під бар'єр. 12 нових видів зброї. У справжній грі ще не перевірено. Оновитися мають усі гравці й сервер.",
+  "version": "3.5.2",
+  "notes": "Виправлено скрині, які не відкривалися. У справжній грі ще не перевірено. Оновитися мають усі гравці й сервер.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "7c8601848dbccdde8b71cc24af058e7f673731fa3e03b9c8643db60d3b638644",
-    "size": 79872
+    "sha256": "43b113376b580092b89b9c7108de126038e25d5ef95572f9d7e30d48569ca74f",
+    "size": 81920
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
@@ -73,8 +73,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "b28ed7305479bf7a694d9c82903c73d17072bf7b38e243e0c320676821327fcd",
-    "size": 78336
+    "sha256": "990f5e14a01ade22ae12a1d98cb5db5bea0d6132d88bf54495c4ccb94c2f92f2",
+    "size": 78848
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
