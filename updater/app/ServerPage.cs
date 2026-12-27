@@ -117,7 +117,7 @@ namespace HungerGames.Updater
             Dock = DockStyle.Fill;
 
             Heading("Режим");
-            Row("Наступний режим", _modes.One, "Якщо вибрана карта не підходить до режиму, сервер візьме іншу.");
+            Row("Наступний режим", _modes.One, "Якщо вибрана карта не підходить до режиму, сервер візьме іншу. Стандартна карта підходить лише до стандартного режиму.");
             Row("Випадковий обирається з", _modes.Pool, null);
             _modes.Pool.Height = 58;
             _fields.AddRange(_modes.Fields());
@@ -144,6 +144,10 @@ namespace HungerGames.Updater
             Heading("Лут");
             Number("Loot", "ItemsPerChest", "Речей у кожній скрині", 1, 8, null);
             Number("Loot", "CentreRefillSeconds", "Скрині в центрі оновлюються кожні, с", 0, 3600, "0: ніколи.");
+
+            Heading("Стандартна карта TABG");
+            Number(null, "CarSpawnRate", "Машини", 0, 1, "Від 0 до 1. 0: машин немає, 1: усі.", 1);
+            Check(null, "AllowRespawnMinigame", "Мінігра за відродження");
 
             Heading("Нова зброя");
             int first = _fields.Count;
@@ -233,7 +237,7 @@ namespace HungerGames.Updater
 
         private void Number(string section, string key, string name, decimal least, decimal most, string tip, int decimals = 0)
         {
-            var box = new NumericUpDown { Minimum = least, Maximum = most, DecimalPlaces = decimals, Width = 110 };
+            var box = new NumericUpDown { Minimum = least, Maximum = most, DecimalPlaces = decimals, Increment = most == 1 ? 0.1m : 1, Width = 110 };
             Row(name, box, tip);
             _fields.Add(new Field
             {
@@ -288,7 +292,7 @@ namespace HungerGames.Updater
         // ---- maps
 
         private static string Pretty(string map) =>
-            map == ServerMaps.Island ? "Кругла арена" : Regex.Replace(map, "(?<=[a-z])(?=[A-Z0-9])", " ");
+            map == ServerMaps.Island ? "Кругла арена" : map == ServerMaps.Original ? "Стандартна карта TABG" : Regex.Replace(map, "(?<=[a-z])(?=[A-Z0-9])", " ");
 
         // ---- loading and saving
 

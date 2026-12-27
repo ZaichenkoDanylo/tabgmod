@@ -1,13 +1,13 @@
 {
  "format": 1,
  "package": {
-  "version": "3.9.0",
-  "notes": "Одне відродження в «Голодних іграх», зона з кожним звуженням б'є сильніше, повідомлення про зону й скрині в центрі, у скринях більше дальньої зброї, патронів, гранат і бафів. У справжній грі ще не перевірено.",
+  "version": "3.10.0",
+  "notes": "Стандартна карта TABG і стандартний режим на вибір. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "cfbd5e4d55299ec1ca8c2cd5821d512d1838d572af48346a53d23eacfda5c94a",
-    "size": 93184
+    "sha256": "a0ab96801deacdc89aa7891391bf1eb7bf0fc1cdb310531a8631f08ba92eaa62",
+    "size": 93696
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
@@ -73,8 +73,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "ecbad69b5919b65890587cda8c8b977be9a493e47d1da780ef44369eb0ebfb1d",
-    "size": 95744
+    "sha256": "59ae6689614a743d6febbdcde2b0c926978043fb2c430ef82e65eff6ad5a60ad",
+    "size": 97792
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -83,8 +83,8 @@
    }
   ],
   "updater": {
-   "version": "1.4.1",
-   "sha256": "dddb1df5dce6428ebbdf7fffff1d2df2bbc936534f7df48f64317964810844fe"
+   "version": "1.5.0",
+   "sha256": "90097e2e072e26775d032b8f75a116ae4eeacd8b14d5191d10dca28366889b42"
   },
   "tools": [
    {

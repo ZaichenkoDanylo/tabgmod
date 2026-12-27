@@ -261,6 +261,12 @@ internal static class Tests
         Is("words that TABG doesn't allow", string.Join(",", AllowedWords.NotIn("fun\r\nserver\n", "Fun server/nDanylo")) == "Danylo");
         File.WriteAllText(P(server + "BepInEx/LogOutput.log"), "[Info   :Hunger Games Server] Map EauDeSource is ready: 200 loot spots.\n[Info   :Hunger Games Server] Map WinterWonderland is ready: 200 loot spots.\n");
         Is("the map that is ready now", ServerMaps.Ready(P(server)) == "WinterWonderland" && ServerMaps.Ready(P(game)) == null);
+        File.AppendAllText(P(server + "BepInEx/LogOutput.log"), "[Info   :Hunger Games Server] Mode HungerGames, map Libertas is ready: 200 loot spots, 40 chests.\n");
+        Is("the map that is ready, as newer mods say it", ServerMaps.Ready(P(server)) == "Libertas");
+        File.AppendAllText(P(server + "BepInEx/LogOutput.log"), "[Info   :Hunger Games Server] Mode Standard on the game's own map.\n");
+        Is("the game's own map is ready", ServerMaps.Ready(P(server)) == "TABG");
+        File.AppendAllText(P(server + "BepInEx/config/hungergames.modes.txt"), "Standard = Стандартний TABG\r\n");
+        Is("the game's own map is listed when there is a mode for it", string.Join(",", ServerMaps.In(P(server))) == "B,Island,TABG");
         File.WriteAllText(txt, "ServerName=x\r\nPassword=secret\r\nMaxPlayers=8\r\n");
         Report.Write(P("report.zip"), P(server), P(copy), "about");
         using (var report = new System.IO.Compression.ZipArchive(File.OpenRead(P("report.zip"))))

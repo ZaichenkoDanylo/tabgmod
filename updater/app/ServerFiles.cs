@@ -143,9 +143,9 @@ namespace HungerGames.Updater
 
     public static class ServerMaps
     {
-        public const string Island = "Island";
+        public const string Island = "Island", Original = "TABG";
 
-        /// <summary>Every map file on the server and the mod's own island.</summary>
+        /// <summary>Every map file on the server the mod's own island and, for a mod with a mode for it, the game's own map.</summary>
         public static List<string> In(string server)
         {
             string folder = Path.Combine(server, "BepInEx", "plugins", "HungerGames.Maps");
@@ -153,6 +153,8 @@ namespace HungerGames.Updater
                 ? Directory.GetFiles(folder, "*.hgmap").Select(Path.GetFileNameWithoutExtension).OrderBy(m => m, StringComparer.OrdinalIgnoreCase).ToList()
                 : new List<string>();
             maps.Add(Island);
+            if (ServerModes.In(server).Any(m => m.Key == "Standard"))
+                maps.Add(Original);
             return maps;
         }
 
@@ -168,8 +170,11 @@ namespace HungerGames.Updater
                 using (var stream = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                 using (var reader = new StreamReader(stream))
                 {
-                    MatchCollection found = Regex.Matches(reader.ReadToEnd(), "Hunger Games Server\\] Map (.+?) is ready");
-                    return found.Count == 0 ? null : found[found.Count - 1].Groups[1].Value;
+                    MatchCollection found = Regex.Matches(reader.ReadToEnd(), "Hunger Games Server\\] (?:(?:Map|Mode \\S+, map) (.+?) is ready|Mode \\S+ on the game's own map)");
+                    if (found.Count == 0)
+                        return null;
+                    Group map = found[found.Count - 1].Groups[1];
+                    return map.Success ? map.Value : Original;
                 }
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
