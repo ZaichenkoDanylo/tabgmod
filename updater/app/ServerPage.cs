@@ -18,7 +18,7 @@ namespace HungerGames.Updater
         private sealed class Field
         {
             public string Section, Key;
-            /// <summary>The mod's file it is in. The server reads the files of the weapons and the tablet only when it starts.</summary>
+            /// <summary>The mod's file it is in. The server reads the files of the weapons, the tablet and the race only when it starts.</summary>
             public string File = ModConfigFile.Arena;
             public Control Control;
             public Func<string> Read;
@@ -166,6 +166,13 @@ namespace HungerGames.Updater
             Check("Test", "GiveTablets", "Тест: чотири планшети кожному, вибрати можна й себе");
             InFile(first, ModConfigFile.Tablet, "Налаштування планшета діють після перезапуску сервера.");
 
+            Heading("Перегони, пробний режим");
+            first = _fields.Count;
+            Number("Server", "Laps", "Кіл", 1, 9, null);
+            Number("Server", "TopSpeed", "Найбільша швидкість, м/с", 12, 45, null);
+            Number("Server", "FinishSeconds", "Решта доїжджає після переможця, с", 0, 600, null);
+            InFile(first, ModConfigFile.Race, "Налаштування перегонів діють після перезапуску сервера.");
+
             Heading("Сервер");
             TextField("ServerName", "Назва", "Лише англійські слова зі списку, дозволеного TABG.");
             TextField("ServerDescription", "Опис", "Теж лише дозволені слова. /n: новий рядок.");
@@ -253,7 +260,7 @@ namespace HungerGames.Updater
 
         /// <summary>The mod's files, by name.</summary>
         private static Dictionary<string, ModConfigFile> ModFiles(string folder) =>
-            new[] { ModConfigFile.Arena, ModConfigFile.Weapons, ModConfigFile.Tablet }.ToDictionary(n => n, n => new ModConfigFile(folder, n));
+            new[] { ModConfigFile.Arena, ModConfigFile.Weapons, ModConfigFile.Tablet, ModConfigFile.Race }.ToDictionary(n => n, n => new ModConfigFile(folder, n));
 
         private void Number(string section, string key, string name, decimal least, decimal most, string tip, int decimals = 0)
         {
@@ -406,7 +413,7 @@ namespace HungerGames.Updater
                 bool running = GameServer.IsRunning(folder);
                 restart = running && changed.Count > 0;
                 _message.Text = changed.Count == 0 && !cleaned ? "Змін немає."
-                    : running ? "Збережено. Подіє після наступного матчу, а зміни нової зброї та планшета лише після перезапуску сервера."
+                    : running ? "Збережено. Подіє після наступного матчу, а зміни нової зброї, планшета й перегонів лише після перезапуску сервера."
                     : "Збережено.";
                 List<string> lost = changed.Where((f, i) => f.Read() != wanted[i]).Select(f => f.Key).ToList();
                 if (lost.Count > 0)
