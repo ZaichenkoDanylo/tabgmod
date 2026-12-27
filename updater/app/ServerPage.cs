@@ -173,6 +173,17 @@ namespace HungerGames.Updater
             Check("Test", "LuckyAtLanding", "Тест: шість лакі-блоків і автомат там, де приземлишся");
             InFile(first, ModConfigFile.Tablet, "Налаштування «Стандарту+» діють після перезапуску сервера.");
 
+            Heading("Транспорт у «Стандарті+»");
+            first = _fields.Count;
+            Number("Vehicles", "Btrs", "БТР за матч", 0, 6, null);
+            Number("Vehicles", "Helicopters", "Вертольотів за матч", 0, 6, null);
+            Number("Vehicles", "FirstMinutes", "Перший падає через, хв", 0, 60, "Від початку матчу.", 1);
+            Number("Vehicles", "EveryMinutes", "Наступні падають кожні, хв", 0.5m, 60, null, 1);
+            Number("Vehicles", "BtrHealth", "Міцність БТР", 100, 20000, "Кулі завдають йому лише третину шкоди.");
+            Number("Vehicles", "HelicopterHealth", "Міцність вертольота", 100, 20000, null);
+            Check("Test", "VehiclesAtLanding", "Тест: БТР і вертоліт падають біля першого, хто приземлиться");
+            InFile(first, ModConfigFile.Vehicles, "Налаштування транспорту діють після перезапуску сервера.");
+
             Heading("Перегони, пробний режим");
             first = _fields.Count;
             Number("Server", "Laps", "Кіл", 1, 9, null);
@@ -271,7 +282,7 @@ namespace HungerGames.Updater
 
         /// <summary>The mod's files, by name.</summary>
         private static Dictionary<string, ModConfigFile> ModFiles(string folder) =>
-            new[] { ModConfigFile.Arena, ModConfigFile.Weapons, ModConfigFile.Tablet, ModConfigFile.Race }.ToDictionary(n => n, n => new ModConfigFile(folder, n));
+            new[] { ModConfigFile.Arena, ModConfigFile.Weapons, ModConfigFile.Tablet, ModConfigFile.Race, ModConfigFile.Vehicles }.ToDictionary(n => n, n => new ModConfigFile(folder, n));
 
         private void Number(string section, string key, string name, decimal least, decimal most, string tip, int decimals = 0)
         {

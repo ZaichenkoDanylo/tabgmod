@@ -1,8 +1,8 @@
 {
  "format": 1,
  "package": {
-  "version": "3.21.0",
-  "notes": "Оновитися мають усі: зі старішими версіями не грає. Прокляття котика показує картинки й гіфки з папки HungerGames.Cats, туди можна додати й свої. Nuke Slinger трапляється частіше. Диско-граната й Cat Launcher сильніші. У справжній грі ще не перевірено.",
+  "version": "3.22.0",
+  "notes": "Оновитися мають усі. «Стандарт+»: посеред матчу з неба на парашутах падають БТР і вертоліт, місце видно всім на карті. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Cats/Caa-4x.png",
@@ -96,7 +96,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "5bbdb58027b6961a01b8d822b28d5171cad39c4be4b096bdfaaa1c928ac3a0a9",
+    "sha256": "d87d58e6745e41e88b5cad74329bfef58f55725049f6b9723e9e9e670548f12a",
     "size": 95744
    },
    {
@@ -140,6 +140,11 @@
     "size": 566694
    },
    {
+    "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
+    "sha256": "8b8548d38dc8ccaa0e0d473c03ff21163f13347d15e235828dfe1b867f97746f",
+    "size": 82432
+   },
+   {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
     "sha256": "7ffb9eaf47a9e7486f338d99062cf17b73977de866eed206928609e196d1ad0f",
     "size": 278528
@@ -178,7 +183,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "1da9beb4c902b2b540c4d54f226c3931014e905d6d5aec28d641caefc87bc14c",
+    "sha256": "085aed08a3d7bf08a8c69520fac1ed79749988888c70949b1969a5653216c073",
     "size": 110592
    },
    {
@@ -187,14 +192,19 @@
     "size": 101376
    },
    {
+    "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
+    "sha256": "8b8548d38dc8ccaa0e0d473c03ff21163f13347d15e235828dfe1b867f97746f",
+    "size": 82432
+   },
+   {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
     "sha256": "7ffb9eaf47a9e7486f338d99062cf17b73977de866eed206928609e196d1ad0f",
     "size": 278528
    }
   ],
   "updater": {
-   "version": "1.7.4",
-   "sha256": "8fed170a0daf2e0c1e4bc88423d381f21b856420297ea5a457a0c52e71a4ffdf"
+   "version": "1.8.0",
+   "sha256": "02151436eb5462241fdc5f4af6c80e1d21cadd4a34aedc8b6ecd592ea3651033"
   },
   "tools": [
    {

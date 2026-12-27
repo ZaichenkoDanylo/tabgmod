@@ -82,7 +82,7 @@ namespace HungerGames.Updater
     /// <summary>A file of the mod's arena, weapons, tablet or race part, which BepInEx writes: [Section], Key = value, comments with #.</summary>
     public sealed class ModConfigFile : SettingsFile
     {
-        public const string Arena = "hungergames.server.cfg", Weapons = "hungergames.weapons.cfg", Tablet = "hungergames.tablet.cfg", Race = "hungergames.race.cfg";
+        public const string Arena = "hungergames.server.cfg", Weapons = "hungergames.weapons.cfg", Tablet = "hungergames.tablet.cfg", Race = "hungergames.race.cfg", Vehicles = "hungergames.vehicles.cfg";
 
         public ModConfigFile(string server, string name = Arena) : base(PathIn(server, name)) { }
 
