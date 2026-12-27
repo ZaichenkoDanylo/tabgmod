@@ -1,20 +1,75 @@
 {
  "format": 1,
  "package": {
-  "version": "2.0.0",
-  "notes": "Карта Survival Games 4 з Minecraft.",
+  "version": "3.4.1",
+  "notes": "П'ять карт з Minecraft і кругла арена, щоматчу інша. Набір текстур Pixel Perfection, можна підкласти свій. Оновитися мають усі гравці й сервер: з версією 2.0 разом не працює.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "76b021bb872eee36b6b0ca9cb34aa46c1c68713cb1691195b0890f25d1da6f1a",
-    "size": 2884096
+    "sha256": "db9b68b9f3caf3c84d9831339667c16dfe4fd0641c0879d7567eb23a45d5a355",
+    "size": 74240
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
+    "sha256": "6a3b945567d26f1aa8441e00bf327858d74d9c9c2ac8ee83ec131c20c3e4b634",
+    "size": 2262285
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/EauDeSource.hgmap",
+    "sha256": "e0da79db7384f791f869e182846599c4164e75ce5beed36a5c3d87f3b4e6f01c",
+    "size": 2123405
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/Libertas.hgmap",
+    "sha256": "b9fa13ddeb9d8d548b9554b35b8ccb0c8ac91c85e41dac95f520804152ec7f78",
+    "size": 2681686
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/SurvivalGames4.hgmap",
+    "sha256": "397eb1be06dfdd90d5eaaee623947aa1dbe0521d2347d7c887e9efd78ef51869",
+    "size": 2874122
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/WinterWonderland.hgmap",
+    "sha256": "5176428e7d4d9c5812961b4ce4e0089bee0363fa54635ac51e9dfd29577f8b39",
+    "size": 2816482
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
+    "sha256": "9d5b146d1de25d6ee5451190a8a69d1608c8c45affbe9797f2588774fa9e1699",
+    "size": 566694
    }
   ],
   "server": [
    {
+    "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
+    "sha256": "6a3b945567d26f1aa8441e00bf327858d74d9c9c2ac8ee83ec131c20c3e4b634",
+    "size": 2262285
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/EauDeSource.hgmap",
+    "sha256": "e0da79db7384f791f869e182846599c4164e75ce5beed36a5c3d87f3b4e6f01c",
+    "size": 2123405
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/Libertas.hgmap",
+    "sha256": "b9fa13ddeb9d8d548b9554b35b8ccb0c8ac91c85e41dac95f520804152ec7f78",
+    "size": 2681686
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/SurvivalGames4.hgmap",
+    "sha256": "397eb1be06dfdd90d5eaaee623947aa1dbe0521d2347d7c887e9efd78ef51869",
+    "size": 2874122
+   },
+   {
+    "path": "BepInEx/plugins/HungerGames.Maps/WinterWonderland.hgmap",
+    "sha256": "5176428e7d4d9c5812961b4ce4e0089bee0363fa54635ac51e9dfd29577f8b39",
+    "size": 2816482
+   },
+   {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "93e311cb6e8c9c735e3041b2ee9dbdaf572163683bd65bd3f20239b589754b79",
-    "size": 53248
+    "sha256": "4d7409ec6daafeadf75dc40b93fea1e2dcb99580be4c4a62b4b650f3daa82d9e",
+    "size": 73216
    }
   ],
   "updater": {
