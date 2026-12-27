@@ -1,13 +1,13 @@
 {
  "format": 1,
  "package": {
-  "version": "3.7.0",
-  "notes": "Якщо в гравця немає карти сервера, гра сама отримає її під час входу. Карти з CS2 кожен і далі робить зі своєї гри. У справжній грі ще не перевірено.",
+  "version": "3.9.0",
+  "notes": "Одне відродження в «Голодних іграх», зона з кожним звуженням б'є сильніше, повідомлення про зону й скрині в центрі, у скринях більше дальньої зброї, патронів, гранат і бафів. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "b9a5d7723d5222581f437778c0ec996d2fc98f28a48daa8f946cdb329aa54f80",
-    "size": 90112
+    "sha256": "cfbd5e4d55299ec1ca8c2cd5821d512d1838d572af48346a53d23eacfda5c94a",
+    "size": 93184
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
@@ -73,8 +73,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "23cbb31ac2781070c9b938153e14a11565bf3a9788ea364903b117e1fefa7436",
-    "size": 90624
+    "sha256": "ecbad69b5919b65890587cda8c8b977be9a493e47d1da780ef44369eb0ebfb1d",
+    "size": 95744
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -83,8 +83,8 @@
    }
   ],
   "updater": {
-   "version": "1.4.0",
-   "sha256": "9ac4c75ab228750f0c49c2b54b352372d3b24999441608deff17e709572f0e33"
+   "version": "1.4.1",
+   "sha256": "dddb1df5dce6428ebbdf7fffff1d2df2bbc936534f7df48f64317964810844fe"
   },
   "tools": [
    {

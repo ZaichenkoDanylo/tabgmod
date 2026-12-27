@@ -134,7 +134,9 @@ namespace HungerGames.Updater
             Number("Timing", "GraceSeconds", "До першого звуження зони, с", 0, 3600, null);
             Number("Timing", "ShrinkSeconds", "Одне звуження триває, с", 1, 3600, null);
             Number("Timing", "HoldSeconds", "Пауза між звуженнями, с", 0, 3600, null);
-            Number("Timing", "ZoneDamagePerSecond", "Шкода поза зоною за секунду", 0, 1000, null, 1);
+            Number("Timing", "ZoneDamagePerSecond", "Шкода поза зоною за секунду", 0, 1000, "Під час першого звуження. У гравця 100 здоров'я.", 1);
+            Number("Timing", "ZoneDamageGrowth", "Кожне звуження додає шкоди", 0, 1000, "0: шкода завжди однакова.", 1);
+            Number("Respawn", "Respawns", "Відроджень на гравця", 0, 10, "Лише в режимі «Голодні ігри». 0: без відродження.");
             Number("Arena", "Seed", "Число для круглої арени", int.MinValue, int.MaxValue, "Інше число дає інший рельєф. 0: новий щоматчу.");
             Check("Test", "SoloTest", "Соло-тест: матч починається з одним гравцем");
             Check("General", "KickWithoutMod", "Відключати гравців без мода");
