@@ -242,7 +242,7 @@ namespace HungerGames.MinecraftMaps
                 List<string> places = _library.Install(plan.Id, map);
                 if (places.Count > 0)
                     Log("Встановлено: " + string.Join(", ", places) + ". На вкладці «Сервер» карта називається " + plan.Id + ".");
-                Log("Друзям потрібен цей самий файл (" + (map.Length / 1048576.0).ToString("0.0") + " МБ). Хай перетягнуть його у вікно цієї програми.");
+                Log("Друзі з модом 3.7 або новішим отримають карту від сервера (" + (map.Length / 1048576.0).ToString("0.0") + " МБ). Якщо не вийде, надішли їм файл: хай перетягнуть його у вікно цієї програми.");
             }, () => { });
             _friends.Enabled = _shared != null;
             // Reading a big world again is quick, but keeping it takes a lot of memory.
