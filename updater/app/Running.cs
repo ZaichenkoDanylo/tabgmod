@@ -44,7 +44,8 @@ namespace HungerGames.Updater
     {
         public const string ProcessName = "TABG";
 
-        public static bool IsRunning(string folder) => Running.Any(folder, ProcessName, false);
+        /// <summary>Also a server whose folder can't be seen, such as one started as administrator: a second one beside it would only confuse.</summary>
+        public static bool IsRunning(string folder) => Running.Any(folder, ProcessName, true);
 
         public static void Start(string folder)
         {
@@ -57,10 +58,10 @@ namespace HungerGames.Updater
             Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = folder, UseShellExecute = true })?.Dispose();
         }
 
-        /// <summary>Only the server from this folder. It keeps nothing that has to be saved.</summary>
+        /// <summary>It keeps nothing that has to be saved.</summary>
         public static void Stop(string folder)
         {
-            foreach (Process process in Running.From(folder, ProcessName, false))
+            foreach (Process process in Running.From(folder, ProcessName, true))
                 using (process)
                 {
                     try

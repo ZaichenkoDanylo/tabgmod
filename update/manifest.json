@@ -1,38 +1,38 @@
 {
  "format": 1,
  "package": {
-  "version": "3.5.0",
-  "notes": "12 нових видів зброї: гак, котомет, ключка для гольфу та інші. У справжній грі їх ще не запускали. Оновитися мають усі гравці й сервер.",
+  "version": "3.5.1",
+  "notes": "Скрині відкриваються, у центрі менше луту, у будівлях більше, зі старту не вилізти під бар'єр. 12 нових видів зброї. У справжній грі ще не перевірено. Оновитися мають усі гравці й сервер.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "db9b68b9f3caf3c84d9831339667c16dfe4fd0641c0879d7567eb23a45d5a355",
-    "size": 74240
+    "sha256": "7c8601848dbccdde8b71cc24af058e7f673731fa3e03b9c8643db60d3b638644",
+    "size": 79872
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
-    "sha256": "6a3b945567d26f1aa8441e00bf327858d74d9c9c2ac8ee83ec131c20c3e4b634",
-    "size": 2262285
+    "sha256": "f43ff71f34707da37ddadd27d8104e00844270146a48bdb982ccc3bca667735a",
+    "size": 2255194
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/EauDeSource.hgmap",
-    "sha256": "e0da79db7384f791f869e182846599c4164e75ce5beed36a5c3d87f3b4e6f01c",
-    "size": 2123405
+    "sha256": "3e05f7063e1a5e77cea842011236083f5c099cac8e4f65caa696d64c21cc1e09",
+    "size": 2116917
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/Libertas.hgmap",
-    "sha256": "b9fa13ddeb9d8d548b9554b35b8ccb0c8ac91c85e41dac95f520804152ec7f78",
-    "size": 2681686
+    "sha256": "a3fd8fe953ab6fce1b4bc693483361695e62e157d2e0701ce5c0616dfa43fa70",
+    "size": 2673896
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/SurvivalGames4.hgmap",
-    "sha256": "397eb1be06dfdd90d5eaaee623947aa1dbe0521d2347d7c887e9efd78ef51869",
-    "size": 2874122
+    "sha256": "7ffde7d83bea05e854c7d144ced5725d2ca4935716f79cc00d16f182bccce12d",
+    "size": 2866974
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/WinterWonderland.hgmap",
-    "sha256": "5176428e7d4d9c5812961b4ce4e0089bee0363fa54635ac51e9dfd29577f8b39",
-    "size": 2816482
+    "sha256": "d2cdb474c3daccf4c3b27d1a6ecd140e403aa7449d91fee2a164f7eed93dd57c",
+    "size": 2808742
    },
    {
     "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
@@ -48,33 +48,33 @@
   "server": [
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
-    "sha256": "6a3b945567d26f1aa8441e00bf327858d74d9c9c2ac8ee83ec131c20c3e4b634",
-    "size": 2262285
+    "sha256": "f43ff71f34707da37ddadd27d8104e00844270146a48bdb982ccc3bca667735a",
+    "size": 2255194
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/EauDeSource.hgmap",
-    "sha256": "e0da79db7384f791f869e182846599c4164e75ce5beed36a5c3d87f3b4e6f01c",
-    "size": 2123405
+    "sha256": "3e05f7063e1a5e77cea842011236083f5c099cac8e4f65caa696d64c21cc1e09",
+    "size": 2116917
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/Libertas.hgmap",
-    "sha256": "b9fa13ddeb9d8d548b9554b35b8ccb0c8ac91c85e41dac95f520804152ec7f78",
-    "size": 2681686
+    "sha256": "a3fd8fe953ab6fce1b4bc693483361695e62e157d2e0701ce5c0616dfa43fa70",
+    "size": 2673896
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/SurvivalGames4.hgmap",
-    "sha256": "397eb1be06dfdd90d5eaaee623947aa1dbe0521d2347d7c887e9efd78ef51869",
-    "size": 2874122
+    "sha256": "7ffde7d83bea05e854c7d144ced5725d2ca4935716f79cc00d16f182bccce12d",
+    "size": 2866974
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/WinterWonderland.hgmap",
-    "sha256": "5176428e7d4d9c5812961b4ce4e0089bee0363fa54635ac51e9dfd29577f8b39",
-    "size": 2816482
+    "sha256": "d2cdb474c3daccf4c3b27d1a6ecd140e403aa7449d91fee2a164f7eed93dd57c",
+    "size": 2808742
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "4d7409ec6daafeadf75dc40b93fea1e2dcb99580be4c4a62b4b650f3daa82d9e",
-    "size": 73216
+    "sha256": "b28ed7305479bf7a694d9c82903c73d17072bf7b38e243e0c320676821327fcd",
+    "size": 78336
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -83,8 +83,8 @@
    }
   ],
   "updater": {
-   "version": "1.2.0",
-   "sha256": "699b820eb855ea4ec0f8bd839d8e90872a53866758d41f1c283f100a57b44c88"
+   "version": "1.2.1",
+   "sha256": "80e349ecf712c5b1a4ce7899aec28665cf26b24adad11605c2a04509768ada19"
   }
  }
 }

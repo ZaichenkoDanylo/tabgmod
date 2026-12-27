@@ -240,6 +240,13 @@ internal static class Tests
         Is("words that TABG doesn't allow", string.Join(",", AllowedWords.NotIn("fun\r\nserver\n", "Fun server/nDanylo")) == "Danylo");
         File.WriteAllText(P(server + "BepInEx/LogOutput.log"), "[Info   :Hunger Games Server] Map EauDeSource is ready: 200 loot spots.\n[Info   :Hunger Games Server] Map WinterWonderland is ready: 200 loot spots.\n");
         Is("the map that is ready now", ServerMaps.Ready(P(server)) == "WinterWonderland" && ServerMaps.Ready(P(game)) == null);
+        File.WriteAllText(txt, "ServerName=x\r\nPassword=secret\r\nMaxPlayers=8\r\n");
+        Report.Write(P("report.zip"), P(server), P(copy), "about");
+        using (var report = new System.IO.Compression.ZipArchive(File.OpenRead(P("report.zip"))))
+        {
+            string all = string.Join("\n", report.Entries.Select(e => { using (var r = new StreamReader(e.Open())) return e.FullName + "\n" + r.ReadToEnd(); }));
+            Is("the report has the logs and settings, but not the password", all.Contains("WinterWonderland is ready") && all.Contains("client/files.txt") && all.Contains("MaxPlayers=8") && !all.Contains("secret"));
+        }
         Is("no server runs from here", !GameServer.IsRunning(P(server)));
         listener.Stop();
         Is("no connection gives a readable message", Fails(() => i.Check())?.Contains("Перевір інтернет") == true);

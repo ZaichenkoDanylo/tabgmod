@@ -43,7 +43,7 @@ namespace HungerGames.Updater
 
         private readonly Label _state = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 12, 3) };
         private readonly Button _start = Button("Запустити"), _stop = Button("Зупинити"), _restart = Button("Перезапустити");
-        private readonly Button _save = Button("Зберегти"), _reload = Button("Скасувати зміни"), _files = Button("Відкрити папку сервера");
+        private readonly Button _save = Button("Зберегти"), _reload = Button("Скасувати зміни"), _files = Button("Відкрити папку сервера"), _report = Button("Зібрати журнали");
         private readonly Label _message = new Label { AutoSize = true, MaximumSize = new Size(600, 0), Margin = new Padding(3, 6, 3, 6) };
         private readonly ComboBox _map = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
         private readonly CheckedListBox _pool = new CheckedListBox { CheckOnClick = true, Width = 260, Height = 112, IntegralHeight = false };
@@ -77,6 +77,10 @@ namespace HungerGames.Updater
             Number("Arena", "Seed", "Число для круглої арени", int.MinValue, int.MaxValue, "Інше число дає інший рельєф. 0: новий щоматчу.");
             Check("Test", "SoloTest", "Соло-тест: матч починається з одним гравцем");
             Check("General", "KickWithoutMod", "Відключати гравців без мода");
+
+            Heading("Лут");
+            Number("Loot", "CentreItems", "Речей у центрі на старті", 0, 28, null);
+            Number("Loot", "ItemsPerChest", "Речей у кожній скрині", 1, 8, null);
 
             Heading("Нова зброя");
             int first = _fields.Count;
@@ -112,16 +116,17 @@ namespace HungerGames.Updater
             var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8, 8, 8, 0) };
             top.Controls.AddRange(new Control[] { _state, _start, _stop, _restart });
             var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(8) };
-            bottom.Controls.AddRange(new Control[] { _save, _reload, _files, _message });
+            bottom.Controls.AddRange(new Control[] { _save, _reload, _files, _report, _message });
             var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(8) };
             scroll.Controls.Add(_table);
             Controls.Add(scroll);
             Controls.Add(top);
             Controls.Add(bottom);
 
-            _save.Click += async (s, e) => await Save();
+            _save.Click += async (s, e) => await Save(true);
             _reload.Click += (s, e) => LoadFiles();
             _files.Click += (s, e) => Process.Start(_folder());
+            _report.Click += async (s, e) => await MakeReport();
             _start.Click += async (s, e) => await Server("Запускаю сервер…", false, true);
             _stop.Click += async (s, e) => await Server("Зупиняю сервер…", true, false);
             _restart.Click += async (s, e) => await Server("Перезапускаю сервер…", true, true);
@@ -287,15 +292,19 @@ namespace HungerGames.Updater
             ShowState();
         }
 
-        private async Task Save()
+        private List<Field> Changed => _fields.Where(f => f.Control.Enabled && f.Read() != f.Shown).ToList();
+
+        /// <summary>False when the settings couldn't be saved.</summary>
+        private async Task<bool> Save(bool askToRestart)
         {
             string folder = _folder();
             if (_pool.Enabled && _pool.CheckedItems.Count == 0)
             {
                 _message.Text = "Познач хоча б одну карту для випадкового вибору.";
-                return;
+                return false;
             }
-            List<Field> changed = _fields.Where(f => f.Control.Enabled && f.Read() != f.Shown).ToList();
+            List<Field> changed = Changed;
+            List<string> wanted = changed.Select(f => f.Read()).ToList();
             bool restart = false;
             Busy(true);
             try
@@ -323,20 +332,51 @@ namespace HungerGames.Updater
                 _message.Text = changed.Count == 0 && !cleaned ? "Змін немає."
                     : running ? "Збережено. Подіє після наступного матчу, а зміни нової зброї лише після перезапуску сервера."
                     : "Збережено.";
+                List<string> lost = changed.Where((f, i) => f.Read() != wanted[i]).Select(f => f.Key).ToList();
+                if (lost.Count > 0)
+                {
+                    _message.Text = "Файл налаштувань не прийняв зміни: " + string.Join(", ", lost) + ". Натисни «Зібрати журнали» і надішли архів.";
+                    return false;
+                }
                 if (unknown.Count > 0)
                     _message.Text += "\nЦих слів немає у списку TABG, тож сервер може не з'явитися в грі: " + string.Join(", ", unknown);
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 _message.Text = "Не вдалося зберегти: " + e.Message;
+                return false;
             }
             finally
             {
                 Busy(false);
             }
-            if (restart && MessageBox.Show(this, "Карту й правила цього матчу сервер уже підготував, тож зміни подіють лише після нього.\n\n"
+            if (askToRestart && restart && MessageBox.Show(this, "Карту й правила цього матчу сервер уже підготував, тож зміни подіють лише після нього.\n\n"
                 + "Перезапустити сервер зараз, щоб вони подіяли одразу? Усіх гравців буде відключено.", "Збережено", MessageBoxButtons.YesNo) == DialogResult.Yes)
                 await Server("Перезапускаю сервер…", true, true, true);
+            return true;
+        }
+
+        private async Task MakeReport()
+        {
+            string zip = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "HungerGames-logs.zip");
+            string folder = _folder();
+            string about = "Program " + typeof(ServerPage).Assembly.GetName().Version + ", " + Environment.OSVersion + ", " + DateTime.Now
+                + "\r\nServer folder: " + folder + "\r\nMap in the window: " + ((Choice)_map.SelectedItem)?.Id + ", not saved yet: " + string.Join(", ", Changed.Select(f => f.Key))
+                + "\r\nMap that is ready: " + (folder == null ? null : ServerMaps.Ready(folder)) + "\r\nRunning servers:\r\n" + Report.Servers();
+            _report.Enabled = false;
+            try
+            {
+                await Task.Run(() => Report.Write(zip, folder, ModdedCopy.DefaultFolder, about));
+                _message.Text = "Журнали лежать на робочому столі: HungerGames-logs.zip. Пароля сервера в них немає.";
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                _message.Text = "Не вдалося зібрати журнали: " + e.Message;
+            }
+            finally
+            {
+                _report.Enabled = true;
+            }
         }
 
         // ---- the server itself
@@ -355,6 +395,7 @@ namespace HungerGames.Updater
             string ready = running ? ServerMaps.Ready(folder) : null;
             _state.Text = folder == null ? "Папку сервера не вказано" : running ? "Сервер працює" + (ready == null ? "" : ". Карта: " + Pretty(ready)) : "Сервер зупинено";
             _state.ForeColor = running ? Color.ForestGreen : SystemColors.ControlText;
+            _save.Text = !_busy && Changed.Count > 0 ? "● Зберегти зміни" : "Зберегти";
             _start.Enabled = !_busy && folder != null && !running;
             _stop.Enabled = _restart.Enabled = !_busy && running;
         }
@@ -362,6 +403,9 @@ namespace HungerGames.Updater
         private async Task Server(string text, bool stop, bool start, bool confirmed = false)
         {
             if (stop && !confirmed && MessageBox.Show(this, "Усіх гравців буде відключено. Продовжити?", "Сервер", MessageBoxButtons.YesNo) != DialogResult.Yes)
+                return;
+            // What the window shows is what the server should start with.
+            if (start && Changed.Count > 0 && !await Save(false))
                 return;
             string folder = _folder();
             _message.Text = text;
