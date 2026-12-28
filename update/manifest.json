@@ -1,8 +1,8 @@
 {
  "format": 1,
  "package": {
-  "version": "3.25.0",
-  "notes": "Оновитися мають усі гравці й сервер: зі старішими версіями не грає.",
+  "version": "3.25.1",
+  "notes": "Діма не вилазь з камджару",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Cats/Caa-4x.png",
@@ -96,7 +96,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "2abab9322b76218aa435ec00ee6312d62fed66cf35f0fcfdc226439fbf5265fc",
+    "sha256": "ab2a5c457a59bf0fb403f1ffa36507cc75680845fe34b3100c3f7b581a547a70",
     "size": 117248
    },
    {
@@ -131,8 +131,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "71a10b36471cafc9ac989b65321d8110373d623ff46a1a1608cc3840aca7d280",
-    "size": 120832
+    "sha256": "ba665e30cf6a3308407de3dfe7bc2fd645fa09012f8e541a4ba6edea9055aa7b",
+    "size": 124928
    },
    {
     "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
@@ -183,13 +183,13 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "e40c63255e6a774490f8618cf8aaad027ead21c2ef5f47b008d5b96d5feb6422",
-    "size": 121344
+    "sha256": "641779341f3b3be87868ea25b6ad60d400fb2042e73087e9a528f6bf41b32071",
+    "size": 121856
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "71a10b36471cafc9ac989b65321d8110373d623ff46a1a1608cc3840aca7d280",
-    "size": 120832
+    "sha256": "ba665e30cf6a3308407de3dfe7bc2fd645fa09012f8e541a4ba6edea9055aa7b",
+    "size": 124928
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
