@@ -55,6 +55,12 @@ namespace HungerGames.Updater
         public static string WithoutSecrets(string text) =>
             Regex.Replace(text, @"(?im)(password[ \t]*[=:][ \t]*)[^\r\n]+", "$1(hidden)");
 
+        /// <summary>Accounts that the admin panel has banned: in its list, "account, tab, name", and in the server's log.</summary>
+        private static string WithoutAccounts(string file, string text) =>
+            file == "hungergames.banned.txt"
+                ? Regex.Replace(text, @"(?m)^[^\t\r\n]+", "(id)")
+                : Regex.Replace(text, @"(Admin panel: )\S+( may come back)", "$1(id)$2");
+
         /// <summary>What the parts of the mod keep in BepInEx's config folder.</summary>
         private static void CopySettings(ZipArchive archive, string folder, string prefix)
         {
@@ -74,7 +80,7 @@ namespace HungerGames.Updater
                 // The game and the server keep their logs open for writing.
                 using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                 using (var reader = new StreamReader(stream))
-                    Add(archive, prefix + Path.GetFileName(path), WithoutSecrets(reader.ReadToEnd()));
+                    Add(archive, prefix + Path.GetFileName(path), WithoutAccounts(Path.GetFileName(path).ToLowerInvariant(), WithoutSecrets(reader.ReadToEnd())));
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {

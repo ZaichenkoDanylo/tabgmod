@@ -297,11 +297,13 @@ internal static class Tests
         File.WriteAllText(P("long.log"), "first\n" + string.Concat(Enumerable.Repeat("the same error again\n", 400000)) + "last\n");
         string shorter = GameLog.Read(P("long.log"));
         Is("the game's log: a long one is shortened", shorter.StartsWith("first\n") && shorter.EndsWith("last\n") && shorter.Contains("bytes left out") && shorter.Length < 5300000);
+        File.WriteAllText(P(server + "BepInEx/config/hungergames.banned.txt"), "0002aabbccddeeff\tRude One\r\n0002112233445566\tRude Two\r\n");
+        File.AppendAllText(P(server + "BepInEx/LogOutput.log"), "[Info   :Admin] Admin panel: 0002aabbccddeeff may come back.\n");
         Report.Write(P("report.zip"), P(server), P(copy), "about", P("low"));
         using (var report = new System.IO.Compression.ZipArchive(File.OpenRead(P("report.zip"))))
         {
             string all = string.Join("\n", report.Entries.Select(e => { using (var r = new StreamReader(e.Open())) return e.FullName + "\n" + r.ReadToEnd(); }));
-            Is("the report has the logs and settings, but not the password", all.Contains("WinterWonderland is ready") && all.Contains("client/files.txt") && all.Contains("server/hungergames.modes.txt") && all.Contains("server/hungergames.server.cfg") && all.Contains("MaxPlayers=8") && all.Contains("NullReferenceException") && !all.Contains("Petrenko") && !all.Contains("secret"));
+            Is("the report has the logs and settings, but not the password", all.Contains("WinterWonderland is ready") && all.Contains("client/files.txt") && all.Contains("server/hungergames.modes.txt") && all.Contains("server/hungergames.server.cfg") && all.Contains("MaxPlayers=8") && all.Contains("NullReferenceException") && !all.Contains("Petrenko") && all.Contains("(id)\tRude One") && all.Contains("(id)\tRude Two") && all.Contains("Admin panel: (id) may come back") && !all.Contains("0002") && !all.Contains("secret"));
         }
         Is("no server runs from here", !GameServer.IsRunning(P(server)));
         listener.Stop();
