@@ -1,8 +1,8 @@
 {
  "format": 1,
  "package": {
-  "version": "3.23.1",
-  "notes": "Оновитися варто всім. «Стандарт+»: спроба виправити транспорт, що виглядав як білі будинки на колесах; мотоцикли й ракети тепер мають знаходити місце на карті. У справжній грі ще не перевірено.",
+  "version": "3.23.2",
+  "notes": "Оновитися варто всім, і серверу теж. «Стандарт+»: ймовірне виправлення для БТР і мотоцикла, які не їхали вперед, і для людей, що сиділи поруч із транспортом або над ним. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Cats/Caa-4x.png",
@@ -96,7 +96,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "60dfb51b519fb829e1d797dd421d728cd52ef7fe5dd5d0bc2c2209521fc7bae0",
+    "sha256": "b1f27fec559e16ff0f4d5ade2c8eef00fe535767af653a0aa030900616dcc318",
     "size": 95744
    },
    {
@@ -141,8 +141,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
-    "sha256": "a707e6bdd22f3e51e1063d04bb7cff580e7daf27005a7f89f6b1e086e2e5c4fd",
-    "size": 102400
+    "sha256": "e1049fd78b54f832368589d54dc3b125607829f6e9bf5343189e0673740ebb62",
+    "size": 105984
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -183,7 +183,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "450626179f82a7dbfb1cf7b4778ce0136d9bf1109079a393bd4840052e2b37ad",
+    "sha256": "175f59b8663c8e01d61b8e9c6e4eac5304c3e650d9d442542c3d95d728bf8fcd",
     "size": 110592
    },
    {
@@ -193,8 +193,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
-    "sha256": "a707e6bdd22f3e51e1063d04bb7cff580e7daf27005a7f89f6b1e086e2e5c4fd",
-    "size": 102400
+    "sha256": "e1049fd78b54f832368589d54dc3b125607829f6e9bf5343189e0673740ebb62",
+    "size": 105984
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
