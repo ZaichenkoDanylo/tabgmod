@@ -1,8 +1,8 @@
 {
  "format": 1,
  "package": {
-  "version": "3.24.0",
-  "notes": "Оновитися мають усі: зі старішими версіями не грає. «Стандарт+»: клоунська машинка на одного, з гудком на H. Також є ймовірне виправлення для БТР і мотоцикла, які не їхали вперед, і для посадки людей. У справжній грі ще не перевірено.",
+  "version": "3.25.0",
+  "notes": "Оновитися мають усі гравці й сервер: зі старішими версіями не грає.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Cats/Caa-4x.png",
@@ -96,8 +96,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "296330c6ae6f5c87a35ad3124cec380dd1a2ad9da1d63d704fdf6de7a7a67c67",
-    "size": 95744
+    "sha256": "2abab9322b76218aa435ec00ee6312d62fed66cf35f0fcfdc226439fbf5265fc",
+    "size": 117248
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
@@ -131,8 +131,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "75dffd1f857caa0d05a0566e27c519150a1b375673e1ef6c3f2adadb02d884ea",
-    "size": 101376
+    "sha256": "71a10b36471cafc9ac989b65321d8110373d623ff46a1a1608cc3840aca7d280",
+    "size": 120832
    },
    {
     "path": "BepInEx/plugins/HungerGames.Textures/PixelPerfection.zip",
@@ -141,12 +141,12 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
-    "sha256": "a85dbb01474f16bc143a726fa57f9a876dfe7496a7d93e2fdbfe62ecc9464e7a",
-    "size": 111616
+    "sha256": "d267729d21504ea531ca24a078ebc408d556b9ba31bc0f974d4bb71e72fd0ad0",
+    "size": 126976
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "7ffb9eaf47a9e7486f338d99062cf17b73977de866eed206928609e196d1ad0f",
+    "sha256": "a5b023489c463f0f3031f0f5d5afc84dc382721ad086fe1e99090a0009f2fa0f",
     "size": 278528
    }
   ],
@@ -183,28 +183,28 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "e042cb2d1d1243d446388a19d704e18b8b7cc2d2ba7a833ecafc3f043455996d",
-    "size": 110592
+    "sha256": "e40c63255e6a774490f8618cf8aaad027ead21c2ef5f47b008d5b96d5feb6422",
+    "size": 121344
    },
    {
     "path": "BepInEx/plugins/HungerGames.Tablet.dll",
-    "sha256": "75dffd1f857caa0d05a0566e27c519150a1b375673e1ef6c3f2adadb02d884ea",
-    "size": 101376
+    "sha256": "71a10b36471cafc9ac989b65321d8110373d623ff46a1a1608cc3840aca7d280",
+    "size": 120832
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
-    "sha256": "a85dbb01474f16bc143a726fa57f9a876dfe7496a7d93e2fdbfe62ecc9464e7a",
-    "size": 111616
+    "sha256": "d267729d21504ea531ca24a078ebc408d556b9ba31bc0f974d4bb71e72fd0ad0",
+    "size": 126976
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
-    "sha256": "7ffb9eaf47a9e7486f338d99062cf17b73977de866eed206928609e196d1ad0f",
+    "sha256": "a5b023489c463f0f3031f0f5d5afc84dc382721ad086fe1e99090a0009f2fa0f",
     "size": 278528
    }
   ],
   "updater": {
-   "version": "1.8.3",
-   "sha256": "94786a483e3d280ea39bfc3524562d3b38b0fd7f8d8647a1ae037e8a258c13b8"
+   "version": "1.8.4",
+   "sha256": "c6e7389e6ff107aa911a199a9a32e4fcd689e143230304126bfdca2a0fd26a91"
   },
   "tools": [
    {
