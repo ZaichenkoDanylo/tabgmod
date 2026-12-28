@@ -179,9 +179,13 @@ namespace HungerGames.Updater
             Number("Vehicles", "Helicopters", "Вертольотів за матч", 0, 6, null);
             Number("Vehicles", "FirstMinutes", "Перший падає через, хв", 0, 60, "Від початку матчу.", 1);
             Number("Vehicles", "EveryMinutes", "Наступні падають кожні, хв", 0.5m, 60, null, 1);
+            Number("Vehicles", "Motorcycles", "Мотоциклів на карті", 0, 40, null);
+            Number("Vehicles", "Rockets", "Ракет на карті", 0, 40, null);
             Number("Vehicles", "BtrHealth", "Міцність БТР", 100, 20000, "Кулі завдають йому лише третину шкоди.");
             Number("Vehicles", "HelicopterHealth", "Міцність вертольота", 100, 20000, null);
-            Check("Test", "VehiclesAtLanding", "Тест: БТР і вертоліт падають біля першого, хто приземлиться");
+            Number("Vehicles", "MotorcycleHealth", "Міцність мотоцикла", 100, 20000, null);
+            Number("Vehicles", "RocketHealth", "Міцність ракети", 100, 20000, null);
+            Check("Test", "VehiclesAtLanding", "Тест: увесь транспорт біля першого, хто приземлиться");
             InFile(first, ModConfigFile.Vehicles, "Налаштування транспорту діють після перезапуску сервера.");
 
             Heading("Перегони, пробний режим");
