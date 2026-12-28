@@ -191,6 +191,10 @@ namespace HungerGames.Updater
             Number("Vehicles", "ClownCars", "Клоунських машин на карті", 0, 40, null);
             Number("Vehicles", "BtrHealth", "Міцність БТР", 100, 20000, "Кулі завдають йому лише третину шкоди.");
             Number("Vehicles", "HelicopterHealth", "Міцність вертольота", 100, 20000, null);
+            Number("Vehicles", "HelicopterRockets", "Звичайних ракет у вертольота", 0, 8, null);
+            Number("Vehicles", "HelicopterRocketDamage", "Найбільша шкода від такої ракети", 0, 200, "У гравця 100 здоров'я.");
+            Number("Vehicles", "HelicopterMissiles", "Керованих ракет у вертольота", 0, 4, "Їх наводить пілот.");
+            Number("Vehicles", "HelicopterMissileDamage", "Найбільша шкода від керованої", 0, 200, null);
             Number("Vehicles", "MotorcycleHealth", "Міцність мотоцикла", 100, 20000, null);
             Number("Vehicles", "RocketHealth", "Міцність ракети", 100, 20000, null);
             Number("Vehicles", "ClownCarHealth", "Міцність клоунської машини", 100, 20000, null);
