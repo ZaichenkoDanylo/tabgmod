@@ -1,8 +1,8 @@
 {
  "format": 1,
  "package": {
-  "version": "3.23.0",
-  "notes": "Оновитися мають усі: зі старішими версіями не грає. «Стандарт+»: мотоцикли з ракетним прискорювачем (Shift) і ракети, що несуть угору й у випадковий бік. У справжній грі ще не перевірено.",
+  "version": "3.23.1",
+  "notes": "Оновитися варто всім. «Стандарт+»: спроба виправити транспорт, що виглядав як білі будинки на колесах; мотоцикли й ракети тепер мають знаходити місце на карті. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Cats/Caa-4x.png",
@@ -96,7 +96,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "6e3763ade9817554fb2062c0efa8a018e539f901a344f7de1a5f4d8fb0b7e109",
+    "sha256": "60dfb51b519fb829e1d797dd421d728cd52ef7fe5dd5d0bc2c2209521fc7bae0",
     "size": 95744
    },
    {
@@ -141,8 +141,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
-    "sha256": "83dde03714bc87ad8745b0571a8112557aaa1bbf692e973b52c31d44ddaf0226",
-    "size": 99328
+    "sha256": "a707e6bdd22f3e51e1063d04bb7cff580e7daf27005a7f89f6b1e086e2e5c4fd",
+    "size": 102400
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -183,7 +183,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "361dee1c08b0d8a0eb0d00e26c22a6960d00501ab3bb055842a4678d5d4a2204",
+    "sha256": "450626179f82a7dbfb1cf7b4778ce0136d9bf1109079a393bd4840052e2b37ad",
     "size": 110592
    },
    {
@@ -193,8 +193,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
-    "sha256": "83dde03714bc87ad8745b0571a8112557aaa1bbf692e973b52c31d44ddaf0226",
-    "size": 99328
+    "sha256": "a707e6bdd22f3e51e1063d04bb7cff580e7daf27005a7f89f6b1e086e2e5c4fd",
+    "size": 102400
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
