@@ -1,8 +1,8 @@
 {
  "format": 1,
  "package": {
-  "version": "3.23.2",
-  "notes": "Оновитися варто всім, і серверу теж. «Стандарт+»: ймовірне виправлення для БТР і мотоцикла, які не їхали вперед, і для людей, що сиділи поруч із транспортом або над ним. У справжній грі ще не перевірено.",
+  "version": "3.24.0",
+  "notes": "Оновитися мають усі: зі старішими версіями не грає. «Стандарт+»: клоунська машинка на одного, з гудком на H. Також є ймовірне виправлення для БТР і мотоцикла, які не їхали вперед, і для посадки людей. У справжній грі ще не перевірено.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Cats/Caa-4x.png",
@@ -96,7 +96,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "b1f27fec559e16ff0f4d5ade2c8eef00fe535767af653a0aa030900616dcc318",
+    "sha256": "296330c6ae6f5c87a35ad3124cec380dd1a2ad9da1d63d704fdf6de7a7a67c67",
     "size": 95744
    },
    {
@@ -141,8 +141,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
-    "sha256": "e1049fd78b54f832368589d54dc3b125607829f6e9bf5343189e0673740ebb62",
-    "size": 105984
+    "sha256": "a85dbb01474f16bc143a726fa57f9a876dfe7496a7d93e2fdbfe62ecc9464e7a",
+    "size": 111616
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -183,7 +183,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "175f59b8663c8e01d61b8e9c6e4eac5304c3e650d9d442542c3d95d728bf8fcd",
+    "sha256": "e042cb2d1d1243d446388a19d704e18b8b7cc2d2ba7a833ecafc3f043455996d",
     "size": 110592
    },
    {
@@ -193,8 +193,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Vehicles.dll",
-    "sha256": "e1049fd78b54f832368589d54dc3b125607829f6e9bf5343189e0673740ebb62",
-    "size": 105984
+    "sha256": "a85dbb01474f16bc143a726fa57f9a876dfe7496a7d93e2fdbfe62ecc9464e7a",
+    "size": 111616
    },
    {
     "path": "BepInEx/plugins/HungerGames.Weapons.dll",
@@ -203,8 +203,8 @@
    }
   ],
   "updater": {
-   "version": "1.8.2",
-   "sha256": "834da1ee26cb73e487b7c112a9a6be1eef155f9159400fa3d2bfe422539b6c91"
+   "version": "1.8.3",
+   "sha256": "94786a483e3d280ea39bfc3524562d3b38b0fd7f8d8647a1ae037e8a258c13b8"
   },
   "tools": [
    {
