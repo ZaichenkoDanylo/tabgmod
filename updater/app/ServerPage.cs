@@ -151,12 +151,19 @@ namespace HungerGames.Updater
             Number("Loot", "ItemsPerChest", "Речей у кожній скрині", 1, 8, null);
             Number("Loot", "CentreRefillSeconds", "Скрині в центрі оновлюються кожні, с", 0, 3600, "0: ніколи.");
 
+            Heading("Лакі-блоки й автомати в «Голодних іграх»");
+            int first = _fields.Count;
+            Check("Lucky", "OnHungerGames", "Лакі-блоки й автомати на картах «Голодних ігор»");
+            Number("Lucky", "HungerGamesBlocks", "Скільки там лакі-блоків", 0, 100, "Діє лише з галочкою вище.");
+            Number("Lucky", "HungerGamesMachines", "Скільки там автоматів", 0, 30, "Теж лише з галочкою.");
+            InFile(first, ModConfigFile.Tablet, "Ці налаштування діють після перезапуску сервера.");
+
             Heading("Стандартна карта TABG");
             Number(null, "CarSpawnRate", "Машини", 0, 1, "Від 0 до 1. 0: машин немає, 1: усі.", 1);
             Check(null, "AllowRespawnMinigame", "Мінігра за відродження");
 
             Heading("Нова зброя");
-            int first = _fields.Count;
+            first = _fields.Count;
             Number("Server", "Frequency", "Як часто трапляється", 0, 5, "1: приблизно кожна п'ята зброя, 2: удвічі частіше, 0: вимкнено.", 1);
             Check("Test", "GiveAll", "Тест: уся нова зброя лежить біля кожного гравця на старті");
             Check("Server", "KickWithoutWeapons", "Відключати гравців без нової зброї в моді");
