@@ -203,8 +203,8 @@
    }
   ],
   "updater": {
-   "version": "1.8.1",
-   "sha256": "39c08a12084c5cef335b9185b3ac11c826ccf975d0fd37a6fc997b50c5742f21"
+   "version": "1.8.2",
+   "sha256": "834da1ee26cb73e487b7c112a9a6be1eef155f9159400fa3d2bfe422539b6c91"
   },
   "tools": [
    {

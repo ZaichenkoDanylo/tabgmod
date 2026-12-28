@@ -479,8 +479,8 @@ namespace HungerGames.Updater
             _report.Enabled = false;
             try
             {
-                await Task.Run(() => Report.Write(zip, folder, _copyFolder(), about));
-                _message.Text = "Журнали лежать на робочому столі: HungerGames-logs.zip. Пароля сервера в них немає.";
+                await Task.Run(() => Report.Write(zip, folder, _copyFolder(), about, GameLog.LocalLow));
+                _message.Text = "Журнали лежать на робочому столі: HungerGames-logs.zip. Пароль сервера, ключі входу й номери акаунтів прибрано, імена гравців могли лишитися.";
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {

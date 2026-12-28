@@ -280,11 +280,28 @@ internal static class Tests
         File.AppendAllText(P(server + "BepInEx/config/hungergames.modes.txt"), "Standard = Стандартний TABG\r\n");
         Is("the game's own map is listed when there is a mode for it", string.Join(",", ServerMaps.In(P(server))) == "B,Island,TABG");
         File.WriteAllText(txt, "ServerName=x\r\nPassword=secret\r\nMaxPlayers=8\r\n");
-        Report.Write(P("report.zip"), P(server), P(copy), "about");
+        const string jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N";
+        Put(copy + "TotallyAccurateBattlegrounds_Data/app.info", "Landfall Games\nOur Game");
+        Put("low/Landfall Games/Totally Accurate Battle Simulator/Player.log", "another game");
+        Is("the game's log: none", GameLog.Find(P("low"), P(copy)) == null && GameLog.Find(P("nowhere"), P(copy)) == null);
+        Put("low/Landfall Games/TotallyAccurateBattlegrounds/Player.log", "by its folder");
+        Is("the game's log: found by its folder", GameLog.Find(P("low"), P(copy)) == P("low/Landfall Games/TotallyAccurateBattlegrounds"));
+        Put("low/Landfall Games/Our Game/Player.log", "NullReferenceException: Object reference\n  at Car.Awake () [0x00012] in <f051fa40131b46ebbcac5a54078c075b>:0\n"
+            + "Mono path[0] = 'C:/Users/Ivan Petrenko/AppData/Roaming/tabg/client/Managed'\nD:\\Users\\ivanp\\x.dll\nHello ivanp!\n"
+            + "\"SessionTicket\":\"8F3A-77\",\"x\":1\nAuthorization: Bearer abc.def\nlogin " + jwt + " ok\nSteam 76561198012345678 joined\nPlayFabId: 9A8B7C6D5E\n"
+            + "from 93.184.216.34:7777, mail ivan@example.com\nTotallyAccurateBattlegroundsVehicleControllerExtensions.Update\n");
+        Is("the game's log: found by the game's own name", GameLog.Find(P("low"), P(copy)) == P("low/Landfall Games/Our Game"));
+        string clean = GameLog.WithoutPerson(GameLog.Read(P("low/Landfall Games/Our Game/Player.log")), "ivanp");
+        Is("the game's log: nothing about the person", new[] { "Ivan", "Petrenko", "ivanp", "8F3A", "Bearer", "eyJ", "76561198012345678", "9A8B7C", "93.184", "example.com" }.All(s => !clean.Contains(s)));
+        Is("the game's log: the errors stay", clean.Contains("NullReferenceException: Object reference\n  at Car.Awake () [0x00012]") && clean.Contains("/AppData/Roaming/tabg/client/Managed") && clean.Contains("TotallyAccurateBattlegroundsVehicleControllerExtensions.Update"));
+        File.WriteAllText(P("long.log"), "first\n" + string.Concat(Enumerable.Repeat("the same error again\n", 400000)) + "last\n");
+        string shorter = GameLog.Read(P("long.log"));
+        Is("the game's log: a long one is shortened", shorter.StartsWith("first\n") && shorter.EndsWith("last\n") && shorter.Contains("bytes left out") && shorter.Length < 5300000);
+        Report.Write(P("report.zip"), P(server), P(copy), "about", P("low"));
         using (var report = new System.IO.Compression.ZipArchive(File.OpenRead(P("report.zip"))))
         {
             string all = string.Join("\n", report.Entries.Select(e => { using (var r = new StreamReader(e.Open())) return e.FullName + "\n" + r.ReadToEnd(); }));
-            Is("the report has the logs and settings, but not the password", all.Contains("WinterWonderland is ready") && all.Contains("client/files.txt") && all.Contains("server/hungergames.modes.txt") && all.Contains("server/hungergames.server.cfg") && all.Contains("MaxPlayers=8") && !all.Contains("secret"));
+            Is("the report has the logs and settings, but not the password", all.Contains("WinterWonderland is ready") && all.Contains("client/files.txt") && all.Contains("server/hungergames.modes.txt") && all.Contains("server/hungergames.server.cfg") && all.Contains("MaxPlayers=8") && all.Contains("NullReferenceException") && !all.Contains("Petrenko") && !all.Contains("secret"));
         }
         Is("no server runs from here", !GameServer.IsRunning(P(server)));
         listener.Stop();

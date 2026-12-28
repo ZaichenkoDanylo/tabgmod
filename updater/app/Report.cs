@@ -11,7 +11,7 @@ namespace HungerGames.Updater
     /// <summary>One zip with what is needed to find out why something doesn't work. The server's password stays out.</summary>
     public static class Report
     {
-        public static void Write(string zip, string server, string client, string about)
+        public static void Write(string zip, string server, string client, string about, string localLow)
         {
             using (var file = new FileStream(zip, FileMode.Create))
             using (var archive = new ZipArchive(file, ZipArchiveMode.Create))
@@ -27,6 +27,7 @@ namespace HungerGames.Updater
                 Copy(archive, client, "client/", "BepInEx/LogOutput.log");
                 CopySettings(archive, client, "client/");
                 Add(archive, "client/files.txt", List(client));
+                CopyGameLog(archive, client, localLow);
             }
         }
 
@@ -78,6 +79,20 @@ namespace HungerGames.Updater
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 Add(archive, prefix + Path.GetFileName(path), "can't be read: " + e.Message);
+            }
+        }
+
+        private static void CopyGameLog(ZipArchive archive, string client, string localLow)
+        {
+            const string name = "client/Player.log";
+            try
+            {
+                string folder = GameLog.Find(localLow, client);
+                Add(archive, name, folder == null ? "not found" : GameLog.WithoutPerson(GameLog.Read(Path.Combine(folder, "Player.log")), Environment.UserName));
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Add(archive, name, "can't be read: " + e.GetType().Name);
             }
         }
 
