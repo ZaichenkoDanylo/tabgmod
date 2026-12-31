@@ -1,10 +1,19 @@
-using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.Json; using HungerGames;
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.Json; using HungerGames; using HungerGames.Client;
 
 if (args[0] == "export")
 {
     var a = new Arena(int.Parse(args[2]));
-    var o = new { parts = a.World.Parts.Concat(a.Cages.Parts).Select((p, i) => new { mat = p.Mat.ToString(), kind = p.Kind.ToString(), v = p.Vertices.SelectMany(v => new[] { v.X, v.Y, v.Z }).Select(x => Math.Round(x, 3)), t = p.Triangles }), loot = a.Loot.Select(l => new[] { l.At.X, l.At.Y, l.At.Z, (float)(int)l.Tier }) };
+    var o = new { parts = a.World.Parts.Concat(a.Cages.Parts).Select((p, i) => new { mat = p.Mat.ToString(), kind = p.Kind.ToString(), v = p.Vertices.SelectMany(v => new[] { v.X, v.Y, v.Z }).Select(x => Math.Round(x, 3)), n = p.Normals.SelectMany(v => new[] { v.X, v.Y, v.Z }).Select(x => Math.Round(x, 3)), uv = p.Uv.Select(x => Math.Round(x, 3)), t = p.Triangles }), loot = a.Loot.Select(l => new[] { l.At.X, l.At.Y, l.At.Z, (float)(int)l.Tier }) };
     File.WriteAllText(args[1], JsonSerializer.Serialize(o));
+    return 0;
+}
+
+// paint <out folder>: the island's textures, and what the viewer has to know about them.
+if (args[0] == "paint")
+{
+    foreach (Mat mat in Enum.GetValues<Mat>()) File.WriteAllBytes(Path.Combine(args[1], mat + ".rgba"), Paint.Of(mat).Pixels);
+    File.WriteAllText(Path.Combine(args[1], "mats.json"), JsonSerializer.Serialize(Enum.GetValues<Mat>().ToDictionary(m => m.ToString(), m => new { metres = Paint.Metres(m), gloss = Paint.Gloss(m), glows = Paint.Glows(m), rgb = Paint.Base(m).Select(b => (int)b) })));
+    var island = Overview.Of(new Arena(2026), Paint.Base); File.WriteAllBytes(Path.Combine(args[1], "Overview.rgba"), island.Pixels);
     return 0;
 }
 

@@ -16,7 +16,10 @@ namespace HungerGames
         public V3 Normalized { get { float l = Length; return l < 1e-6f ? new V3(0, 1, 0) : this * (1f / l); } }
     }
 
-    public enum Mat { Grass, DarkGrass, Dirt, Sand, Stone, Bricks, Log, Planks, Leaves, Pine, Gold, Hay, Cloth, Water, Roof, Crop, Glass, Barrier }
+    public enum Mat { Grass, DarkGrass, Dirt, Sand, Stone, Bricks, Log, Planks, Leaves, Pine, Gold, Hay, Cloth, Water, Roof, Crop, Glass, Barrier,
+        Snow, SnowPath, SnowBrick, Ice, Red, Green, Blue, White, Coal, Carrot, Deer, Wire,
+        /// <summary>These shine by themselves; the coloured ones twinkle.</summary>
+        GlowRed, GlowGold, GlowGreen, GlowBlue, GlowWarm }
 
     /// <summary>What a surface is for: the ground, something solid on it, or decoration you walk through.</summary>
     public enum Kind { Ground, Solid, Soft }
@@ -60,10 +63,22 @@ namespace HungerGames
             if (n.Length < 1e-6f)
                 return;
             n = n.Normalized;
+            Add(mat, kind, a, b, c, n, n, n, ua, va, ub, vb, uc, vc);
+        }
+
+        /// <summary>A piece of a round surface, with the direction of each corner. The texture lies on it from above.</summary>
+        public void Smooth(Mat mat, Kind kind, V3 a, V3 b, V3 c, V3 na, V3 nb, V3 nc)
+        {
+            if (V3.Cross(b - a, c - a).Length > 1e-6f)
+                Add(mat, kind, a, b, c, na, nb, nc, a.X, a.Z, b.X, b.Z, c.X, c.Z);
+        }
+
+        private void Add(Mat mat, Kind kind, V3 a, V3 b, V3 c, V3 na, V3 nb, V3 nc, float ua, float va, float ub, float vb, float uc, float vc)
+        {
             Part p = Get(mat, kind);
             int i = p.Vertices.Count;
             p.Vertices.Add(a); p.Vertices.Add(b); p.Vertices.Add(c);
-            p.Normals.Add(n); p.Normals.Add(n); p.Normals.Add(n);
+            p.Normals.Add(na); p.Normals.Add(nb); p.Normals.Add(nc);
             p.Uv.Add(ua); p.Uv.Add(va); p.Uv.Add(ub); p.Uv.Add(vb); p.Uv.Add(uc); p.Uv.Add(vc);
             p.Triangles.Add(i); p.Triangles.Add(i + 1); p.Triangles.Add(i + 2);
         }

@@ -39,7 +39,7 @@ namespace HungerGames
     {
         public const byte EventCode = 238;
         /// <summary>Raise it whenever the arena or the messages change: both sides must match.</summary>
-        public const byte Version = 9;
+        public const byte Version = 10;
 
         public const byte Config = 1;
         public const byte State = 2;

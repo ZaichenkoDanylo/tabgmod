@@ -3,26 +3,17 @@ using UnityEngine;
 
 namespace HungerGames.Client
 {
-    /// <summary>16 x 16 pixel textures drawn in code, so the mod ships no pictures from any game.</summary>
+    /// <summary>Turns painted pictures into textures, and draws 16 x 16 pixel ones for maps without a pack.</summary>
     internal static class Textures
     {
         private const int Size = 16;
 
         internal static Texture2D Make(Mat mat)
         {
-            var random = new System.Random((int)mat * 7919 + 17);
-            Color32 c = Base(mat);
-            var pixels = new Color32[Size * Size];
-            for (int y = 0; y < Size; y++)
-                for (int x = 0; x < Size; x++)
-                {
-                    float shade = 1f + ((float)random.NextDouble() - 0.5f) * Grain(mat);
-                    shade *= Shade(mat, x, y);
-                    pixels[y * Size + x] = new Color32(Scale(c.r, shade), Scale(c.g, shade), Scale(c.b, shade), 255);
-                }
-            var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, true) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, name = "Arena " + mat };
-            texture.SetPixels32(pixels);
-            texture.Apply(true, true);
+            Picture picture = Paint.Of(mat);
+            var texture = new Texture2D(picture.Width, picture.Height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, anisoLevel = 8, wrapMode = TextureWrapMode.Repeat, name = "Arena " + mat };
+            texture.LoadRawTextureData(WithSmaller(picture));
+            texture.Apply(false, true);
             return texture;
         }
 
@@ -144,58 +135,7 @@ namespace HungerGames.Client
 
         private static byte Scale(byte v, float f) => (byte)Mathf.Clamp(v * f, 0f, 255f);
 
-        private static float Grain(Mat mat)
-        {
-            switch (mat)
-            {
-                case Mat.Planks: case Mat.Roof: case Mat.Gold: case Mat.Cloth: return 0.12f;
-                case Mat.Leaves: case Mat.Pine: return 0.5f;
-                default: return 0.28f;
-            }
-        }
-
-        private static float Shade(Mat mat, int x, int y)
-        {
-            switch (mat)
-            {
-                case Mat.Planks: return y % 4 == 0 || (x + y / 4 * 5) % 16 == 0 ? 0.72f : 1f;
-                case Mat.Log: return x % 4 == 0 ? 0.75f : 1f;
-                case Mat.Bricks: return y % 8 == 0 || (x + (y / 8) * 4) % 8 == 0 ? 0.68f : 1f;
-                case Mat.Roof: return y % 4 == 0 || (x + (y / 4 % 2) * 4) % 8 == 0 ? 0.75f : 1f;
-                case Mat.Hay: case Mat.Crop: return x % 3 == 0 ? 0.8f : 1f;
-                case Mat.Gold: return x == 0 || y == 0 ? 0.8f : x == 15 || y == 15 ? 1.15f : 1f;
-                default: return 1f;
-            }
-        }
-
         /// <summary>For the map on the M key.</summary>
-        internal static byte[] Colour(Mat mat)
-        {
-            Color32 c = mat == Mat.Water ? new Color32(41, 102, 200, 255) : Base(mat);
-            return new[] { c.r, c.g, c.b };
-        }
-
-        private static Color32 Base(Mat mat)
-        {
-            switch (mat)
-            {
-                case Mat.Grass: return new Color32(104, 160, 62, 255);
-                case Mat.DarkGrass: return new Color32(74, 130, 54, 255);
-                case Mat.Dirt: return new Color32(134, 96, 67, 255);
-                case Mat.Sand: return new Color32(219, 207, 160, 255);
-                case Mat.Stone: return new Color32(130, 130, 130, 255);
-                case Mat.Bricks: return new Color32(125, 122, 118, 255);
-                case Mat.Log: return new Color32(98, 74, 44, 255);
-                case Mat.Planks: return new Color32(170, 134, 82, 255);
-                case Mat.Leaves: return new Color32(62, 132, 40, 255);
-                case Mat.Pine: return new Color32(42, 88, 50, 255);
-                case Mat.Gold: return new Color32(246, 200, 56, 255);
-                case Mat.Hay: return new Color32(206, 170, 42, 255);
-                case Mat.Cloth: return new Color32(196, 84, 60, 255);
-                case Mat.Roof: return new Color32(142, 62, 46, 255);
-                case Mat.Crop: return new Color32(200, 176, 62, 255);
-                default: return new Color32(255, 255, 255, 255);
-            }
-        }
+        internal static byte[] Colour(Mat mat) => Paint.Base(mat);
     }
 }

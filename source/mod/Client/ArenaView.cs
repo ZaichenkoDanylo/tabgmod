@@ -18,6 +18,7 @@ namespace HungerGames.Client
         private readonly List<UnityEngine.Object> _made = new List<UnityEngine.Object>();
         private readonly MapView _map;
         private readonly List<ChestSpot> _chests;
+        private readonly Snowfall _snow;
         private float _radius;
 
         /// <summary>The converted map, once it is loaded.</summary>
@@ -70,6 +71,17 @@ namespace HungerGames.Client
                 _made.Add(material.mainTexture);
                 _made.Add(material);
                 Client.Chests.Build(_chests, _root.transform, material, _made);
+                float amount = Mathf.Clamp(ClientPlugin.Snow.Value, 0f, 2f);
+                if (amount > 0f)
+                    try
+                    {
+                        _snow = new Snowfall(_root.transform, amount, Shader.Find("Sprites/Default") ?? PlainShader());
+                    }
+                    catch (Exception e)
+                    {
+                        // The match goes on without it.
+                        ClientPlugin.Log.LogError(e);
+                    }
             }
 
             _cages = new GameObject("Cages");
@@ -87,6 +99,8 @@ namespace HungerGames.Client
         internal void Update(MatchState state)
         {
             _map?.Continue();
+            _snow?.Update();
+            Twinkle();
             bool caged = state.Phase == Phase.Lobby || state.Phase == Phase.Freeze;
             if (_cages.activeSelf != caged)
                 _cages.SetActive(caged);
@@ -100,12 +114,25 @@ namespace HungerGames.Client
 
         internal void Destroy()
         {
+            _snow?.Destroy();
             if (_root != null)
                 UnityEngine.Object.Destroy(_root);
             foreach (UnityEngine.Object made in _made)
                 if (made != null)
                     UnityEngine.Object.Destroy(made);
             _made.Clear();
+        }
+
+        /// <summary>The coloured lights grow brighter and dimmer in turns.</summary>
+        private void Twinkle()
+        {
+            for (Mat mat = Mat.GlowRed; mat <= Mat.GlowBlue; mat++)
+                if (_materials.TryGetValue(mat, out Material material))
+                {
+                    byte[] c = Paint.Base(mat);
+                    float light = (0.78f + 0.22f * Mathf.Sin(Time.time * 2.2f + (mat - Mat.GlowRed) * Mathf.PI / 2f)) / 255f;
+                    material.color = new Color(c[0] * light, c[1] * light, c[2] * light, 1f);
+                }
         }
 
         // ------------------------------------------------------------------ building
@@ -133,7 +160,7 @@ namespace HungerGames.Client
                 thing.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var renderer = thing.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = material != null ? material : MaterialOf(part.Mat);
-                bool clear = material != null || part.Mat == Mat.Glass || part.Mat == Mat.Water;
+                bool clear = material != null || part.Mat == Mat.Glass || part.Mat == Mat.Water || part.Mat == Mat.Wire || Paint.Glows(part.Mat);
                 renderer.shadowCastingMode = clear ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
             if (part.Kind != Kind.Soft)
@@ -149,11 +176,18 @@ namespace HungerGames.Client
                 material = SeeThrough(new Color(0.75f, 0.93f, 1f, 0.2f));
             else if (mat == Mat.Water)
                 material = SeeThrough(new Color(0.16f, 0.4f, 0.85f, 0.75f));
+            else if (Paint.Glows(mat))
+            {
+                byte[] c = Paint.Base(mat);
+                material = SeeThrough(new Color32(c[0], c[1], c[2], 255));
+                // After the sky, which would paint over them, and before the glass tubes and the zone.
+                material.renderQueue = 2600;
+            }
             else
             {
-                material = new Material(PlainShader()) { name = "Arena " + mat, mainTexture = Textures.Make(mat) };
+                material = new Material(PlainShader()) { name = "Arena " + mat, mainTexture = Textures.Make(mat), mainTextureScale = Vector2.one / Paint.Metres(mat) };
                 if (material.HasProperty("_Glossiness"))
-                    material.SetFloat("_Glossiness", mat == Mat.Gold ? 0.55f : 0f);
+                    material.SetFloat("_Glossiness", Paint.Gloss(mat));
                 if (mat == Mat.Gold && material.HasProperty("_Metallic"))
                     material.SetFloat("_Metallic", 0.35f);
                 _made.Add(material.mainTexture);
