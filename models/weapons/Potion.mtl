@@ -1,0 +1,10 @@
+newmtl Turquoise
+Kd 0.165 0.62 0.549
+newmtl Magenta
+Kd 0.933 0.275 0.769
+newmtl Cyan
+Kd 0.471 0.886 0.941
+newmtl Wood
+Kd 0.439 0.275 0.149
+newmtl White
+Kd 0.91 0.91 0.886

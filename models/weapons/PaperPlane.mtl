@@ -1,0 +1,8 @@
+newmtl White
+Kd 0.91 0.91 0.886
+newmtl Steel
+Kd 0.69 0.714 0.745
+newmtl Grey
+Kd 0.525 0.549 0.573
+newmtl Red
+Kd 0.769 0.173 0.125

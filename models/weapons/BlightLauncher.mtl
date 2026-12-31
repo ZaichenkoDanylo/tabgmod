@@ -1,0 +1,12 @@
+newmtl Leather
+Kd 0.29 0.188 0.133
+newmtl DarkIron
+Kd 0.243 0.235 0.235
+newmtl Grey
+Kd 0.525 0.549 0.573
+newmtl Lime
+Kd 0.675 0.863 0.243
+newmtl Turquoise
+Kd 0.165 0.62 0.549
+newmtl Teal
+Kd 0.078 0.376 0.329

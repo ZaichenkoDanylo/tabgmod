@@ -1,0 +1,20 @@
+newmtl Steel
+Kd 0.69 0.714 0.745
+newmtl Blue
+Kd 0.227 0.478 0.808
+newmtl Iron
+Kd 0.463 0.439 0.416
+newmtl Brass
+Kd 0.776 0.596 0.243
+newmtl Red
+Kd 0.769 0.173 0.125
+newmtl Wood
+Kd 0.439 0.275 0.149
+newmtl Blood
+Kd 0.557 0.071 0.063
+newmtl PaleWood
+Kd 0.667 0.471 0.282
+newmtl Navy
+Kd 0.133 0.188 0.322
+newmtl Gold
+Kd 0.925 0.729 0.235

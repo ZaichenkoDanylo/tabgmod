@@ -1,0 +1,14 @@
+newmtl PaleWood
+Kd 0.667 0.471 0.282
+newmtl White
+Kd 0.91 0.91 0.886
+newmtl Steel
+Kd 0.69 0.714 0.745
+newmtl DarkIron
+Kd 0.243 0.235 0.235
+newmtl Red
+Kd 0.769 0.173 0.125
+newmtl Brass
+Kd 0.776 0.596 0.243
+newmtl Leather
+Kd 0.29 0.188 0.133

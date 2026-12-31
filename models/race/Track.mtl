@@ -1,0 +1,32 @@
+newmtl Asphalt
+Kd 0.259 0.267 0.29
+newmtl Line
+Kd 0.933 0.933 0.91
+newmtl KerbRed
+Kd 0.808 0.18 0.157
+newmtl KerbWhite
+Kd 0.941 0.941 0.941
+newmtl Wall
+Kd 0.871 0.886 0.91
+newmtl WallStripe
+Kd 0.886 0.243 0.196
+newmtl Concrete
+Kd 0.596 0.596 0.612
+newmtl Grass
+Kd 0.408 0.643 0.267
+newmtl DarkGrass
+Kd 0.282 0.494 0.204
+newmtl Rock
+Kd 0.478 0.416 0.361
+newmtl Trunk
+Kd 0.384 0.29 0.173
+newmtl Leaves
+Kd 0.243 0.541 0.18
+newmtl Boost
+Kd 0.118 0.745 1
+newmtl Checker
+Kd 0.961 0.961 0.961
+newmtl Banner
+Kd 0.965 0.706 0.157
+newmtl Steel
+Kd 0.471 0.502 0.549

@@ -1,0 +1,12 @@
+newmtl White
+Kd 0.91 0.91 0.886
+newmtl Rubber
+Kd 0.18 0.18 0.196
+newmtl Black
+Kd 0.11 0.11 0.125
+newmtl Red
+Kd 0.769 0.173 0.125
+newmtl PaleWood
+Kd 0.667 0.471 0.282
+newmtl Honey
+Kd 0.965 0.62 0.133

@@ -17,28 +17,43 @@
 
 Код програми оновлення лежить у [updater](../updater), код конвертера карт із Minecraft у [minecraft-maps](../minecraft-maps).
 
+## Решта файлів
+
+| Папка | Що там |
+| --- | --- |
+| [package](../package) | Готовий мод 3.26.0: `client` для гри, `server` для сервера. Тут і карти (`HungerGames.Maps`), текстури (`HungerGames.Textures`), картинки з котами (`HungerGames.Cats`) |
+| [models](../models) | Усі моделі як `.obj`, відкриваються у Blender. Колеса, гвинти й парашути лежать окремо від машин |
+| [sounds](../sounds) | Усі звуки як `.wav` |
+| [pictures](../pictures) | Зображення моделей |
+
+Моделі й звуки мод створює кодом під час запуску. Тож `.obj` і `.wav` потрібні лише для перегляду чи інших проєктів: щоб змінити модель у грі, міняй код, наприклад `weapons/Plugin/Models.cs`.
+
 ## Як зібрати
 
-Потрібен [.NET SDK](https://dotnet.microsoft.com/download) 8 або новіший. Файлів гри тут немає і бути не може, тож візьми їх зі своєї копії TABG чи сервера:
-
-- `TABG_MANAGED`: папка `..._Data\Managed` гри або сервера;
-- `BEPINEX_CORE`: папка `BepInEx\core`;
-- `MOD_PLUGINS`: папка, де вже лежить зібраний `HungerGames.Tablet.dll`, потрібна лише для `admin`.
-
-PowerShell, з цієї папки:
+Потрібен [.NET SDK](https://dotnet.microsoft.com/download) 8 або новіший і папка `Managed` з твоєї TABG або її сервера. PowerShell, з цієї папки:
 
 ```
-$env:TABG_MANAGED = "D:\Steam\steamapps\common\TotallyAccurateBattlegroundsDedicatedServer\TABG_Data\Managed"
-$env:BEPINEX_CORE = "D:\Steam\steamapps\common\TotallyAccurateBattlegroundsDedicatedServer\BepInEx\core"
-$env:MOD_PLUGINS = "$PWD\out"
-foreach ($p in "mod\Server", "mod\Client", "weapons\Plugin", "tablet\Plugin", "race\Plugin", "vehicles\Plugin", "admin\Plugin") { dotnet build $p -c Release -o out }
+powershell -ExecutionPolicy Bypass -File build.ps1 -Managed "D:\Steam\steamapps\common\TotallyAccurateBattlegroundsDedicatedServer\TABG_Data\Managed"
 ```
 
-Готові файли з `out` клади в `BepInEx\plugins`. Карти, текстури й картинки з котами вже є в копії гри, куди мод поставила програма: `BepInEx\plugins\HungerGames.Maps`, `HungerGames.Textures`, `HungerGames.Cats`.
+Скрипт сам завантажить BepInEx, збере всі плагіни й покладе їх у `package`. З `-Programs` збере ще програму оновлення та обидва конвертери (у `source/out/programs`), а з `-Export` наново запише `models` і `sounds`.
+
+Щоб поставити зібране, скопіюй вміст `package/client` у копію гри з BepInEx (стандартно `%APPDATA%\tabg\client`), а `package/server` у папку сервера з BepInEx. Папки з'єднай, нічого не видаляй.
+
+## Чого тут немає
+
+| Що | Де взяти |
+| --- | --- |
+| Файли TABG, зокрема `Assembly-CSharp.dll` | Це файли Landfall. Гра: папка `TotallyAccurateBattlegrounds_Data\Managed`. Сервер: `TABG_Data\Managed` |
+| Сервер TABG | Безкоштовно у Steam: Бібліотека, Інструменти, Totally Accurate Battlegrounds Dedicated Server |
+| BepInEx 5.4.23.3 | Завантажує `build.ps1` або програма оновлення |
+| Карти з CS2 | Кожен робить сам зі своєї CS2: [КАРТИ-CS2.md](../КАРТИ-CS2.md) |
+| `admin.key` | Ключ власника сервера. Сервер створює його сам, показувати його нікому не можна |
 
 ## Якщо робиш свою версію
 
 - Код зброї, планшета, транспорту й панелі має бути однаковий на сервері та в усіх гравців. Якщо міняєш повідомлення між ними, підніми номер версії повідомлень, щоб різні версії не грали разом.
+- Щоб випустити свою версію для програми оновлення, підніми номер: `python3 updater/tools/publish.py --package package --version 3.27.0 --notes "Що нового" --out update`.
 - `HungerGames-TABG.exe` бере оновлення з цього репозиторію і поверне файли до опублікованої версії. Для свого репозиторію зміни адресу `DefaultSource` у `updater/app/Settings.cs` і збери програму.
 
 ## Чужа робота
