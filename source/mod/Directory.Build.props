@@ -1,0 +1,9 @@
+<Project>
+  <!-- ManagedDir: the game's (or dedicated server's) ..._Data/Managed folder. BepInExDir: BepInEx/core. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Version>3.25.1</Version>
+    <ManagedDir Condition="'$(ManagedDir)' == ''">$(TABG_MANAGED)</ManagedDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(BEPINEX_CORE)</BepInExDir>
+  </PropertyGroup>
+</Project>

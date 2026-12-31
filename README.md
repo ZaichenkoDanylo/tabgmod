@@ -46,6 +46,10 @@
 
 З копії гри заходь тільки на свій сервер з `AntiCheat=false`. Для звичайних серверів запускай TABG зі Steam.
 
+## Вихідний код
+
+Код мода й інструкція, як його зібрати: [source](source/README.md). Код програми оновлення в [updater](updater), конвертера карт із Minecraft у [minecraft-maps](minecraft-maps).
+
 ## Для того, хто випускає оновлення
 
 `updater/app`: код програми (`dotnet build -c Release`). `updater/tests`: перевірки. Нова версія мода:

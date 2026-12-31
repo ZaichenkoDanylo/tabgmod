@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+<ItemGroup><Compile Include="Export.cs;../Plugin/Shape.cs;../Plugin/Models.cs;../Plugin/MoreModels.cs;../Plugin/PartyModels.cs;../Plugin/LegendModels.cs;../Plugin/FunModels.cs;../Plugin/Icon.cs;../Plugin/Voices.cs;../Plugin/Shots.cs"/></ItemGroup></Project>

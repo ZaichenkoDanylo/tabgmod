@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TABG_MANAGED: the game's or dedicated server's ..._Data/Managed folder. BEPINEX_CORE: BepInEx/core. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Version>1.2.0</Version>
+    <DebugType>none</DebugType>
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+    <ManagedDir Condition="'$(ManagedDir)' == ''">$(TABG_MANAGED)</ManagedDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(BEPINEX_CORE)</BepInExDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(ManagedDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/FMODUnity.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/Sirenix.Serialization.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/UnityEngine*.dll" Exclude="$(ManagedDir)/UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/BepInEx.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>
