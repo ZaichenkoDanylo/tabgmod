@@ -32,7 +32,8 @@ namespace HungerGames.Client
         /// <summary>Called every frame: puts the winter on when the big map is there, takes it off when an arena is.</summary>
         internal static void Tick()
         {
-            bool wanted = ClientPlugin.Arena_ == null && SceneManager.GetActiveScene().name == Scene;
+            // The game adds the map to its own scene, which stays the active one.
+            bool wanted = ClientPlugin.Arena_ == null && SceneManager.GetSceneByName(Scene).isLoaded;
             if (!wanted)
             {
                 _failed = false;
@@ -67,7 +68,7 @@ namespace HungerGames.Client
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
             _root = new GameObject("WinterMap");
-            SceneManager.MoveGameObjectToScene(_root, SceneManager.GetActiveScene());
+            SceneManager.MoveGameObjectToScene(_root, SceneManager.GetSceneByName(Scene));
             int things = Decorate();
             try
             {

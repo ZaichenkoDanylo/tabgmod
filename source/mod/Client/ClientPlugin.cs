@@ -11,7 +11,7 @@ namespace HungerGames.Client
     /// Builds the arena and shows the countdown, but only on a server that announces it has the mod.
     /// Everywhere else it does nothing.
     /// </summary>
-    [BepInPlugin("hungergames.client", "Hunger Games", "3.28.0")]
+    [BepInPlugin("hungergames.client", "Hunger Games", "3.28.1")]
     public sealed class ClientPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
