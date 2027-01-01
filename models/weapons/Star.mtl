@@ -1,0 +1,6 @@
+newmtl Gold
+Kd 0.925 0.729 0.235
+newmtl Black
+Kd 0.11 0.11 0.125
+newmtl Blood
+Kd 0.557 0.071 0.063

@@ -1,0 +1,14 @@
+newmtl Rubber
+Kd 0.18 0.18 0.196
+newmtl DarkIron
+Kd 0.243 0.235 0.235
+newmtl Olive
+Kd 0.345 0.384 0.243
+newmtl Lime
+Kd 0.675 0.863 0.243
+newmtl Iron
+Kd 0.463 0.439 0.416
+newmtl Black
+Kd 0.11 0.11 0.125
+newmtl Steel
+Kd 0.69 0.714 0.745

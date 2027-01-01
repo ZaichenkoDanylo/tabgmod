@@ -1,0 +1,18 @@
+newmtl Rubber
+Kd 0.18 0.18 0.196
+newmtl Orange
+Kd 0.886 0.518 0.173
+newmtl Navy
+Kd 0.133 0.188 0.322
+newmtl Teal
+Kd 0.078 0.376 0.329
+newmtl Lime
+Kd 0.675 0.863 0.243
+newmtl Red
+Kd 0.769 0.173 0.125
+newmtl Purple
+Kd 0.361 0.235 0.58
+newmtl Cyan
+Kd 0.471 0.886 0.941
+newmtl White
+Kd 0.91 0.91 0.886

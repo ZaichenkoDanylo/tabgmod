@@ -1,0 +1,10 @@
+newmtl DarkWood
+Kd 0.29 0.173 0.102
+newmtl Iron
+Kd 0.463 0.439 0.416
+newmtl Leather
+Kd 0.29 0.188 0.133
+newmtl Blood
+Kd 0.557 0.071 0.063
+newmtl DarkIron
+Kd 0.243 0.235 0.235

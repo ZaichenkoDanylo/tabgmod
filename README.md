@@ -48,7 +48,7 @@
 
 ## Вихідний код
 
-Код мода й інструкція, як його зібрати: [source](source/README.md). Код програми оновлення в [updater](updater), конвертера карт із Minecraft у [minecraft-maps](minecraft-maps).
+Код мода й інструкція, як його зібрати: [source](source/README.md). Готовий мод із картами й текстурами лежить у [package](package), моделі у [models](models), звуки у [sounds](sounds). Повний опис мода й налаштувань: [ІНСТРУКЦІЯ.md](ІНСТРУКЦІЯ.md), адмінська панель: [АДМІН-ПАНЕЛЬ.md](АДМІН-ПАНЕЛЬ.md). Код програми оновлення в [updater](updater), конвертера карт із Minecraft у [minecraft-maps](minecraft-maps).
 
 ## Для того, хто випускає оновлення
 
