@@ -22,7 +22,7 @@
 
 | Папка | Що там |
 | --- | --- |
-| [package](../package) | Готовий мод 3.26.0: `client` для гри, `server` для сервера. Тут і карти (`HungerGames.Maps`), текстури (`HungerGames.Textures`), картинки з котами (`HungerGames.Cats`) |
+| [package](../package) | Готовий мод 3.28.1: `client` для гри, `server` для сервера. Тут і карти (`HungerGames.Maps`), текстури (`HungerGames.Textures`), картинки з котами (`HungerGames.Cats`) |
 | [models](../models) | Усі моделі як `.obj`, відкриваються у Blender. Колеса, гвинти й парашути лежать окремо від машин |
 | [sounds](../sounds) | Усі звуки як `.wav` |
 | [pictures](../pictures) | Зображення моделей |
@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -Managed "D:\Steam\steamapps\
 ## Якщо робиш свою версію
 
 - Код зброї, планшета, транспорту й панелі має бути однаковий на сервері та в усіх гравців. Якщо міняєш повідомлення між ними, підніми номер версії повідомлень, щоб різні версії не грали разом.
-- Щоб випустити свою версію для програми оновлення, підніми номер: `python3 updater/tools/publish.py --package package --version 3.27.0 --notes "Що нового" --out update`.
+- Щоб випустити свою версію для програми оновлення, підніми номер: `python3 updater/tools/publish.py --package package --version 3.29.0 --notes "Що нового" --out update`.
 - `HungerGames-TABG.exe` бере оновлення з цього репозиторію і поверне файли до опублікованої версії. Для свого репозиторію зміни адресу `DefaultSource` у `updater/app/Settings.cs` і збери програму.
 
 ## Чужа робота
