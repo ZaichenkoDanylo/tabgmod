@@ -127,6 +127,8 @@ namespace HungerGames
         /// <summary>The ground's height at a point.</summary>
         public float Height(float x, float z)
         {
+            if (_bare)
+                return 0;
             float h = Hills(x, z);
             foreach (float[] f in _flat)
             {

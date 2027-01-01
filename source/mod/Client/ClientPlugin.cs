@@ -11,7 +11,7 @@ namespace HungerGames.Client
     /// Builds the arena and shows the countdown, but only on a server that announces it has the mod.
     /// Everywhere else it does nothing.
     /// </summary>
-    [BepInPlugin("hungergames.client", "Hunger Games", "3.27.0")]
+    [BepInPlugin("hungergames.client", "Hunger Games", "3.28.0")]
     public sealed class ClientPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -27,6 +27,7 @@ namespace HungerGames.Client
         /// <summary>Which texture pack the player wants.</summary>
         internal static BepInEx.Configuration.ConfigEntry<string> Pack;
         internal static BepInEx.Configuration.ConfigEntry<float> Snow;
+        internal static BepInEx.Configuration.ConfigEntry<bool> SnowCoverOn;
 
         /// <summary>The map from Minecraft and where it is, while it stands.</summary>
         internal static MapMesh Map;
@@ -43,7 +44,8 @@ namespace HungerGames.Client
         {
             Log = Logger;
             Pack = Config.Bind("Textures", "Pack", "", "Файл текстурпака Minecraft (Java) у папці BepInEx/plugins/" + TexturePack.FolderName + ". Порожньо: твій власний .zip із цієї папки, а якщо його немає, то той, що йде з модом. none: без пака, мод малює сам.");
-            Snow = Config.Bind("Winter", "Snowfall", 1f, "Скільки снігу падає на острові: 1 звичайно, 0.5 менше, 0 вимкнено (для слабких комп'ютерів), найбільше 2.");
+            Snow = Config.Bind("Winter", "Snowfall", 1f, "Скільки снігу падає: 1 звичайно, 0.5 менше, 0 вимкнено (для слабких комп'ютерів), найбільше 2.");
+            SnowCoverOn = Config.Bind("Winter", "SnowCover", true, "Сніг на землі, дахах і деревах великої карти гри. false: вимкнути, якщо гра гальмує.");
             MapFile.Folder = System.IO.Path.Combine(Paths.PluginPath, MapFile.FolderName);
             var harmony = new Harmony("hungergames.client");
             foreach (System.Type type in Assembly.GetExecutingAssembly().GetTypes())
@@ -196,6 +198,7 @@ namespace HungerGames.Client
         {
             ContinueDownload();
             Cameras.Update();
+            WinterMap.Tick();
             _screen.Update(_view?.Overview);
             if (!InMatch)
             {

@@ -6,6 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="Shader/snow.bundle" LogicalName="snow.bundle" />
+    <EmbeddedResource Include="winter.txt" LogicalName="winter.txt" />
     <Reference Include="$(ManagedDir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(ManagedDir)/Assembly-CSharp-firstpass.dll" Private="false" />
     <Reference Include="$(ManagedDir)/Sirenix.Serialization.dll" Private="false" />

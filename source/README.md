@@ -1,6 +1,6 @@
 # Вихідний код мода
 
-Код версії 3.27.0. Мод складається з плагінів для [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.3, написаних на C#.
+Код версії 3.28.0. Мод складається з плагінів для [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.3, написаних на C#.
 
 | Папка | Що це | Файл | Куди |
 | --- | --- | --- | --- |
@@ -13,6 +13,7 @@
 | `race` | Перегони | `HungerGames.Race.dll` | гра й сервер |
 | `admin` | Адмінська панель | `HungerGames.Admin.dll` | гра й сервер |
 | `map-import` | Конвертер карт із CS2 | `TABG-MapImport.exe` | окрема програма |
+| `tools/shader` | Збирає шейдер снігу `mod/Client/Shader/Snow.hlsl` у `snow.bundle` (готовий уже лежить поруч) | | |
 | `mod/converter` | Перетворює світи Minecraft 1.8 і старіші на файли карт, формат описано у `FORMAT.md` | | |
 
 Код програми оновлення лежить у [updater](../updater), код конвертера карт із Minecraft у [minecraft-maps](../minecraft-maps).
@@ -35,6 +36,10 @@ foreach ($p in "mod\Server", "mod\Client", "weapons\Plugin", "tablet\Plugin", "r
 ```
 
 Готові файли з `out` клади в `BepInEx\plugins`. Карти, текстури й картинки з котами вже є в копії гри, куди мод поставила програма: `BepInEx\plugins\HungerGames.Maps`, `HungerGames.Textures`, `HungerGames.Cats`.
+
+## Новорічна велика карта
+
+`mod/Client/WinterMap.cs` ставить на карту гри прикраси зі списку `winter.txt` (вид, місце, поворот, розмір), `SnowCover.cs` вкриває її снігом. Список має бути однаковий у всіх гравців, бо тверді речі заважають пройти. У налаштуваннях гри `BepInEx\config\hungergames.client.cfg`, розділ `[Winter]`: `SnowCover` вмикає сніг на землі, `Snowfall` снігопад.
 
 ## Якщо робиш свою версію
 

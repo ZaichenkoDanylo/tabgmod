@@ -484,7 +484,7 @@ namespace HungerGames
         private void Igloo(float x, float z, float yaw)
         {
             const int sides = 16, rows = 6;
-            var c = new V3(x, LakeY, z);
+            var c = new V3(x, _bare ? 0 : LakeY, z);
             V3 At(float r, int row, int i)
             {
                 double up = row * Math.PI / 2 / rows, a = (i % sides) * Math.PI * 2 / sides + yaw * Math.PI / 180;
@@ -509,7 +509,8 @@ namespace HungerGames
             for (int i = sides - 1; i <= sides; i++)
                 World.Quad(Mat.SnowBrick, Kind.Solid, At(o, 3, i), At(o, 3, i + 1), At(n, 3, i + 1), At(n, 3, i));
             var f = new Frame(c, yaw);
-            Chest(f.At(0, 0, -1.7f), yaw);
+            if (!_bare)
+                Chest(f.At(0, 0, -1.7f), yaw);
             World.Box(Mat.GlowWarm, Kind.Soft, f.At(0, 2.55f, -0.4f), 0.22f, 0.3f, 0.22f, yaw);
             Garland(At(o + 0.08f, 3, sides - 1), At(o + 0.08f, 3, 1), -0.25f, 0.3f, 0.07f);
         }

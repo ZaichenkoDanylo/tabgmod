@@ -186,6 +186,8 @@ namespace HungerGames.Client
             else
             {
                 material = new Material(PlainShader()) { name = "Arena " + mat, mainTexture = Textures.Make(mat), mainTextureScale = Vector2.one / Paint.Metres(mat) };
+                if (WinterMap.White(mat))
+                    material.color = WinterMap.Dim;
                 if (material.HasProperty("_Glossiness"))
                     material.SetFloat("_Glossiness", Paint.Gloss(mat));
                 if (mat == Mat.Gold && material.HasProperty("_Metallic"))
@@ -199,7 +201,7 @@ namespace HungerGames.Client
 
         private static Shader _plain;
 
-        private static Shader PlainShader()
+        internal static Shader PlainShader()
         {
             if (_plain != null)
                 return _plain;
