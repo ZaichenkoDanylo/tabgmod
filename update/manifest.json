@@ -1,8 +1,8 @@
 {
  "format": 1,
  "package": {
-  "version": "3.28.1",
-  "notes": "Новий рік на великій карті TABG і на острові: сніг, ялинки, гірлянди, сніговики. Якщо гра гальмує, сніг вимикається в BepInEx/config/hungergames.client.cfg, розділ [Winter]. Оновитися мають усі гравці й сервер.",
+  "version": "3.28.2",
+  "notes": "Виправлено: коли на карті багато машин, велика карта не завантажувалася. Новий рік на великій карті TABG і на острові: сніг, ялинки, гірлянди, сніговики. Якщо гра гальмує, сніг вимикається в BepInEx/config/hungergames.client.cfg, розділ [Winter]. Оновитися мають усі гравці й сервер.",
   "client": [
    {
     "path": "BepInEx/plugins/HungerGames.Admin.dll",
@@ -101,8 +101,8 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Client.dll",
-    "sha256": "425d815ebd44c22e0a961ee4ee9a47c53587d5937ce5da439e63db99089b8a2c",
-    "size": 327680
+    "sha256": "ef5170686e9a531a4117be2b732a05df4173b71d838649691253ba2fd480d72f",
+    "size": 328704
    },
    {
     "path": "BepInEx/plugins/HungerGames.Maps/CatchingFire.hgmap",
@@ -193,7 +193,7 @@
    },
    {
     "path": "BepInEx/plugins/HungerGames.Server.dll",
-    "sha256": "528ae5756b97f67204a2248d46d800c9b19f2b7f7846edf5d799641a0315506e",
+    "sha256": "82f636bdde47081acd90b81a77a1f85333445f3a4c6229f6ed42c973d09fb85e",
     "size": 148480
    },
    {

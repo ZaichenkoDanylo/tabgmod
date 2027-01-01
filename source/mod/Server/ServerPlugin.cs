@@ -10,7 +10,7 @@ using Landfall.Network.GameModes;
 
 namespace HungerGames.Server
 {
-    [BepInPlugin("hungergames.server", "Hunger Games Server", "3.28.1")]
+    [BepInPlugin("hungergames.server", "Hunger Games Server", "3.28.2")]
     public sealed class ServerPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;

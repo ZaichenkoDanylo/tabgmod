@@ -1,6 +1,6 @@
 # Вихідний код мода
 
-Код версії 3.28.1. Мод складається з плагінів для [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.3, написаних на C#.
+Код версії 3.28.2. Мод складається з плагінів для [BepInEx](https://github.com/BepInEx/BepInEx) 5.4.23.3, написаних на C#.
 
 | Папка | Що це | Файл | Куди |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@
 
 | Папка | Що там |
 | --- | --- |
-| [package](../package) | Готовий мод 3.28.1: `client` для гри, `server` для сервера. Тут і карти (`HungerGames.Maps`), текстури (`HungerGames.Textures`), картинки з котами (`HungerGames.Cats`) |
+| [package](../package) | Готовий мод 3.28.2: `client` для гри, `server` для сервера. Тут і карти (`HungerGames.Maps`), текстури (`HungerGames.Textures`), картинки з котами (`HungerGames.Cats`) |
 | [models](../models) | Усі моделі як `.obj`, відкриваються у Blender. Колеса, гвинти й парашути лежать окремо від машин |
 | [sounds](../sounds) | Усі звуки як `.wav` |
 | [pictures](../pictures) | Зображення моделей |
